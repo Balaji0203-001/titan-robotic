@@ -1,7 +1,9 @@
 #pragma once
+#include "control/Calibration.h"
 #include "control/Control.h"
 #include "drivetrain/Drive.h"
 #include "localization/Odometry.h"
+#include "localization/Tracking.h"
 #include "pathing/Path.h"
 #include "storage/Tuning.h"
 namespace rp {
@@ -19,6 +21,13 @@ inline Channel *channels() {
 template <int I> void interruptEdge() { channels()[I].edge(); }
 #endif
 class RoboRobot {
+  friend struct Bench;
+  int32_t counts[4] = {};
+  Calibration cal;
+  Tracking *pods = nullptr;
+  bool wheelFeedback = true;
+  float stalled[3] = {};
+  int32_t podA = 0, podB = 0;
   // Optional body displacement source. False signals stale or invalid sensors.
   bool (*localize)(float, Pose &) = nullptr;
   RobotConfig cfg;
@@ -42,6 +51,8 @@ class RoboRobot {
       pid[i].reset();
       target[i] = idle[i] = 0;
     }
+    for (float &v : stalled)
+      v = 0;
     command = Pose();
     ramp = 0;
   }
@@ -120,24 +131,37 @@ class RoboRobot {
       remaining += chain.paths[index + 1].length();
       vmax = fminf(vmax, chain.paths[index + 1].speed);
     }
+    Point axis = p.tangent(t).rotated(-q.h);
+    float braking =
+        fminf(fminf(cfg.brake, p.brake),
+              cal.directional(axis, cal.forwardBrake, cal.leftBrake));
+    vmax = fminf(vmax, cal.directional(axis, cal.forwardSpeed, cal.leftSpeed));
     float curve = p.curvature(t);
     vmax = fminf(vmax, sqrtf(cfg.accel / (fabsf(curve) + .0001f)));
-    ramp = profile(ramp, remaining, vmax, fminf(cfg.accel, p.accel),
-                   fminf(cfg.brake, p.brake), dt);
-    Point v = p.tangent(t) * ramp + (p.at(t) - q) * tuning.position;
-    if (!blend && remaining < .065f)
-      v = end * tuning.position;
-    return Pose(v.limited(vmax),
-                clip(err * tuning.heading, -cfg.turn, cfg.turn));
+    float entry = fminf(vmax, cal.approach(remaining, braking));
+    ramp = slew(ramp, entry,
+                dt * (entry < ramp ? braking : fminf(cfg.accel, p.accel)));
+    // A missed blend must recover the endpoint before advancing.
+    bool finish = t >= 1.f || (!blend && remaining < .065f);
+    Point error = (finish ? end : p.at(t) - q).rotated(-q.h);
+    Point correction(error.x * tuning.position,
+                     error.y *
+                         (cal.lateralKp > 0 ? cal.lateralKp : tuning.position));
+    Point v = correction.rotated(q.h);
+    if (!finish)
+      v = v + p.tangent(t) * ramp;
+    float omega = fminf(
+        cfg.turn, cal.approach(fabsf(err), fminf(cfg.alpha, cal.turnBrake)));
+    return Pose(v.limited(vmax), clip(err * tuning.heading, -omega, omega));
   }
 
 public:
-  Counter counter[4];
+  Counter counter[4], parallelCount, sideCount;
   float measured[4] = {}, target[4] = {};
   Tuning tuning;
   uint32_t executionUs = 0;
   bool setLocalizer(bool (*source)(float, Pose &)) {
-    if (armed())
+    if (armed() || pods)
       return false;
     localize = source;
     return true;
@@ -145,14 +169,23 @@ public:
   void correctPose(Pose observation, float gain) {
     odom.correct(observation, gain);
   }
-  bool begin(const RobotConfig &c) {
+  bool begin(const RobotConfig &c, const Calibration &profile = Calibration(),
+             Tracking *tracking = nullptr, bool useWheelEncoders = true) {
     if (ready)
       return false;
-    if (!c.valid() || !k.begin(c)) {
+    if (!profile.valid() || !c.valid() || !k.begin(c)) {
       fail(CONFIG);
       return false;
     }
+    if ((tracking && localize) || (!useWheelEncoders && !tracking) ||
+        (tracking && (!tracking->valid() || !tracking->sensor))) {
+      fail(CONFIG);
+      return false;
+    }
+    pods = tracking;
+    wheelFeedback = useWheelEncoders;
     cfg = c;
+    cal = profile;
 #ifdef __AVR__
     void (*isr[])() = {interruptEdge<0>, interruptEdge<1>, interruptEdge<2>,
                        interruptEdge<3>};
@@ -164,6 +197,8 @@ public:
       motor[i].minimum = c.minimum;
       motor[i].begin(w.pwm, w.dir);
 #ifdef __AVR__
+      if (!wheelFeedback)
+        continue;
       pinMode(w.a, INPUT);
       pinMode(w.b, INPUT);
       channels()[i] = {counter + i, portInputRegister(digitalPinToPort(w.a)),
@@ -173,6 +208,20 @@ public:
                       w.mode == 1 ? RISING : CHANGE);
 #endif
     }
+#ifdef __AVR__
+    if (pods && !wheelFeedback) {
+      for (uint8_t i = 0; i < 2; i++) {
+        uint8_t a = 2 + i, b = 26 + i;
+        pinMode(a, INPUT);
+        pinMode(b, INPUT);
+        channels()[i] = {i ? &sideCount : &parallelCount,
+                         portInputRegister(digitalPinToPort(a)),
+                         portInputRegister(digitalPinToPort(b)),
+                         digitalPinToBitMask(a), digitalPinToBitMask(b)};
+        attachInterrupt(digitalPinToInterrupt(a), isr[i], RISING);
+      }
+    }
+#endif
     ready = true;
     return true;
   }
@@ -311,6 +360,16 @@ public:
         fail(OVERRUN);
       return;
     }
+    if (pods) {
+      podA = parallelCount.read();
+      podB = sideCount.read();
+      if (!pods->read(podA, podB, dt, cal.forwardScale, cal.leftScale,
+                      cal.yawScale, delta)) {
+        fail(SENSOR);
+        return;
+      }
+    } else if (!localize)
+      delta = cal.correct(delta);
     if ((localize && !localize(dt, delta)) || !odom.update(delta, dt)) {
       fail(SENSOR);
       return;
@@ -332,15 +391,47 @@ public:
       fail(INVALID);
       return;
     }
-    Point body = wanted.rotated(-odom.pose.h);
-    float rate = body.len() > command.len() ? cfg.accel : cfg.brake;
+    Point body = cal.constrainSpeed(wanted.rotated(-odom.pose.h));
+    Point dir = command * (1 / fmaxf(command.len(), 1e-6f));
+    float rate = body.len() > command.len()
+                     ? cfg.accel
+                     : fminf(cfg.brake, cal.directional(dir, cal.forwardBrake,
+                                                        cal.leftBrake));
     command = Pose(command + (body - command).limited(rate * dt),
-                   slew(command.h, wanted.h, cfg.alpha * dt));
-    k.inverse(command, target);
+                   slew(command.h, wanted.h,
+                        (fabsf(wanted.h) < fabsf(command.h)
+                             ? fminf(cfg.alpha, cal.turnBrake)
+                             : cfg.alpha) *
+                            dt));
+    if (pods) {
+      float goal[] = {command.x, command.y, command.h},
+            sense[] = {delta.x / dt, delta.y / dt, delta.h / dt};
+      for (int i = 0; i < 3; i++) {
+        if (fabsf(goal[i]) > (i == 2 ? .16f : .055f) && goal[i] * sense[i] <= 0)
+          stalled[i] += dt;
+        else
+          stalled[i] = 0;
+        if (stalled[i] > .45f) {
+          fail(SENSOR);
+          return;
+        }
+      }
+    }
+    Pose mix = command;
+    if (pods && !wheelFeedback) {
+      mix.x *= cal.forwardFF;
+      mix.y *= cal.leftFF;
+      mix.h *= cal.turnFF;
+    }
+    k.inverse(mix, target);
     for (int i = 0; i < cfg.n; i++) {
       if (!isfinite(target[i] + measured[i])) {
         fail(SENSOR);
         return;
+      }
+      if (!wheelFeedback) {
+        motor[i].ramp(target[i] / cfg.w[i].limit(), dt, 3, 5);
+        continue;
       }
       if (fabsf(target[i]) > 1 &&
           (fabsf(measured[i]) < .01f || target[i] * measured[i] < 0))
@@ -376,7 +467,9 @@ public:
       return;
     float dt = us * 1e-6f, d[4] = {};
     for (int i = 0; i < cfg.n; i++) {
-      d[i] = cfg.w[i].countRadians(counter[i].read(true));
+      int32_t ticks = counter[i].read(true);
+      counts[i] = int32_t(uint32_t(counts[i]) + uint32_t(ticks));
+      d[i] = cfg.w[i].countRadians(ticks);
       measured[i] = d[i] / dt;
     }
     step(dt, k.forward(d));

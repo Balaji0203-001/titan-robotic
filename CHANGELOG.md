@@ -1,3 +1,8 @@
+## 0.3.0
+
+- Added mecanum tuning, dual-pod localization, MPU6050 yaw, practice USB logs and braking calibration.
+- Recover missed curve joins and check the generated route in CI.
+
 # 0.2.0 · Solo 2027
 V1.1 arena, both teams, TR and BR presets, numerical waypoints, sampled footprint checks, offline rules, scoring and local Mega inputs. See docs/SOLO.md.
 

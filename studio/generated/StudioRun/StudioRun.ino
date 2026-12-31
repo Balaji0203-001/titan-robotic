@@ -2,22 +2,49 @@
 // D30 local start, D31 freeze (open), D32 resume. D34 hardwired stop feedback.
 // Arrange separate physical power cutoff. Validate on stand. No remote stop.
 #include <Solo2027.h>
+#include <RoboPath.h>
+rp::Tracking pods; rp::MPU6050 imu;
 RoboRobot robot;
 rp::SoloInputs gate;
 PathChain route;
 void setup(){
  gate.begin();
  RobotConfig c;
- c.setDriveType(HOLONOMIC_3, 0.32, 0.32, 0.1);
+ c.setDriveType(MECANUM, 0.32, 0.32, 0.1);
  c.speed = 0.3;
  c.accel = 0.45;
  c.brake = 0.5;
+ c.turn = 1;
+ c.alpha = 2;
+ c.cap = 96;
+ rp::Calibration profile;
+ profile.forwardScale=1;
+ profile.leftScale=1;
+ profile.yawScale=1;
+ profile.forwardSpeed=0.45;
+ profile.leftSpeed=0.4;
+ profile.forwardBrake=0.6;
+ profile.leftBrake=0.5;
+ profile.lateralKp=2;
+ profile.delay=0.04;
+ profile.turnBrake=1.8;
+ profile.forwardFF=1;
+ profile.leftFF=1;
+ profile.turnFF=1;
+ const float trim[4]={1,1,1,1};
  for(int i=0;i<c.n;i++){
   auto &w=c.w[i];
-  w.ppr=600; w.mode=1; w.ratio=1; w.maxRPM=120;
+  w.ppr=600; w.mode=1; w.ratio=1; w.maxRPM=120*trim[i];
   w.inverted=(0>>i)&1; w.reverse=(0>>i)&1;
  }
- if(!robot.begin(c)||!robot.useStopPin(34))return;
+ pods.parallel.ppr=600; pods.perpendicular.ppr=600;
+ pods.parallel.radius=50/2000.0f; pods.perpendicular.radius=50/2000.0f;
+ pods.parallel.reverse=false; pods.perpendicular.reverse=false;
+ pods.headingSign=1; pods.parallelY=0/1000.0f; pods.lateralX=0/1000.0f;
+ imu.address=0x68; imu.bias=0*rp::deg;
+ if(!imu.begin()||!pods.begin(imu)){robot.emergencyStop();return;}
+ if(!robot.begin(c,profile,&pods,false)||!robot.useStopPin(34))return;
+ // Parallel A/B: D2/D26. Lateral A/B: D3/D27. Rising edge.
  robot.tuning.position=2;
  robot.tuning.heading=3;
  robot.tuning.wheel=0.018;

@@ -6,3 +6,4 @@ dist/
 __pycache__/
 
 /studio/src/rules.local.json
+/studio/node_modules

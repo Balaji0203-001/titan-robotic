@@ -1,4 +1,5 @@
 const demo = {
+  ...defaults,
   match: newMatch(),
   solo: true,
   team: "Red",
@@ -7,7 +8,7 @@ const demo = {
   bodyL: 0.55,
   bodyW: 0.5,
   bodyH: 0.6,
-  drive: "HOLONOMIC_3",
+  drive: "MECANUM",
   length: 0.32,
   width: 0.32,
   diameter: 0.1,
@@ -44,6 +45,7 @@ const demo = {
   image: "",
 };
 const fields = {
+  ...bounds,
   length: [0.05, 2],
   width: [0.05, 2],
   diameter: [0.01, 0.6],
@@ -68,6 +70,10 @@ const fields = {
   integral: [0, 1],
 };
 function validate(c) {
+  for (let k of ["imuHigh", "pods", "feedback", "podP", "podS", "podMask"])
+    if (!Number.isInteger(c[k])) throw Error(k + " requires a whole number");
+  if (!c.pods && !c.feedback)
+    throw Error("Select at least one localization source");
   validateSolo(c);
   if (c.solo) checkMatch(c.match);
   if (!["HOLONOMIC_3", "X_DRIVE", "MECANUM"].includes(c.drive))
@@ -76,7 +82,7 @@ function validate(c) {
     let [a, b] = fields[k];
     if (
       !(Number.isFinite(c[k]) && c[k] >= a && c[k] <= b) ||
-      (["mode", "invert", "reverse", "ppr", "hz"].includes(k) &&
+      (["mode", "invert", "reverse", "ppr", "hz", "cap"].includes(k) &&
         !Number.isInteger(c[k]))
     )
       throw Error(k + " must be within " + a + " – " + b);
@@ -191,8 +197,12 @@ function sample(c) {
       let prev = arr.at(-1),
         dx = prev ? (a - prev.a) / dt : 0,
         dy = prev ? (b - prev.b) / dt : 0;
-      let vx = dx + c.position * (a - x),
-        vy = dy + c.position * (b - y),
+      let ch = Math.cos(h),
+        sh = Math.sin(h),
+        ex = (a - x) * ch + (b - y) * sh,
+        ey = (b - y) * ch - (a - x) * sh;
+      let vx = dx + ex * c.position * ch - ey * c.lateralKp * sh,
+        vy = dy + ex * c.position * sh + ey * c.lateralKp * ch,
         f = vx * Math.cos(h) + vy * Math.sin(h),
         l = vy * Math.cos(h) - vx * Math.sin(h);
       let w = prev
@@ -215,8 +225,12 @@ function sample(c) {
             );
       let scale = Math.max(
           1,
+          Math.hypot(f / c.forwardSpeed, l / c.leftSpeed),
+          Math.abs(w) / c.turn,
           ...wheels.map(
-            (r) => (Math.abs(r) * 60) / (Math.PI * c.diameter * c.rpm),
+            (r, i) =>
+              (Math.abs(r) * 60) /
+              (Math.PI * c.diameter * c.rpm * c["trim" + (i + 1)]),
           ),
         ),
         gain = 1 - Math.exp(-dt / c.lag);
@@ -242,10 +256,10 @@ function sample(c) {
   });
   return arr;
 }
-function generate(c) {
+function generate(c, bench = false) {
   validate(c);
   let risks = review(c, sample(c));
-  if (risks.length) throw Error(risks[0].text);
+  if (risks.length && !bench) throw Error(risks[0].text);
   let lines = [
     "#include <RoboPath.h>",
     "#include <communication/Link.h>",
@@ -259,9 +273,14 @@ function generate(c) {
       [c.drive, c.length, c.width, c.diameter].join(", ") +
       ");",
   ];
-  for (let k of ["speed", "accel", "brake"])
+  for (let k of ["speed", "accel", "brake", "turn", "alpha", "cap"])
     lines.push(" c." + k + " = " + c[k] + ";");
   lines.push(
+    " rp::Calibration profile;",
+    ...calNames.map((k) => " profile." + k + "=" + c[k] + ";"),
+    " const float trim[4]={" +
+      [1, 2, 3, 4].map((i) => c["trim" + i]).join(",") +
+      "};",
     " for(int i=0;i<c.n;i++){",
     "  auto &w=c.w[i];",
     "  w.ppr=" +
@@ -272,10 +291,10 @@ function generate(c) {
       c.ratio +
       "; w.maxRPM=" +
       c.rpm +
-      ";",
+      "*trim[i];",
     "  w.inverted=(" + c.invert + ">>i)&1; w.reverse=(" + c.reverse + ">>i)&1;",
     " }",
-    " if(!robot.begin(c)||!robot.useStopPin(34))return;",
+    " if(!robot.begin(c,profile)||!robot.useStopPin(34))return;",
   );
   for (let k of ["position", "heading", "wheel", "integral"])
     lines.push(" robot.tuning." + k + "=" + c[k] + ";");
@@ -304,6 +323,87 @@ function generate(c) {
       " if(!route.add(p)){robot.emergencyStop();return;}",
     );
   });
+  const sensor = c.pods
+    ? [
+        c.feedback
+          ? "#include <localization/MegaPods.h>"
+          : "#include <RoboPath.h>",
+        "rp::Tracking pods; rp::MPU6050 imu;",
+      ]
+    : [];
+  if (c.pods) {
+    lines.splice(
+      lines.indexOf(
+        " if(!robot.begin(c,profile)||!robot.useStopPin(34))return;",
+      ),
+      1,
+      " pods.parallel.ppr=" +
+        c.podP +
+        "; pods.perpendicular.ppr=" +
+        c.podS +
+        ";",
+      " pods.parallel.radius=" +
+        c.podD +
+        "/2000.0f; pods.perpendicular.radius=" +
+        c.sideD +
+        "/2000.0f;",
+      " pods.parallel.reverse=" +
+        Boolean(c.podMask & 1) +
+        "; pods.perpendicular.reverse=" +
+        Boolean(c.podMask & 2) +
+        ";",
+      " pods.headingSign=" +
+        (c.podMask & 4 ? -1 : 1) +
+        "; pods.parallelY=" +
+        c.parallelY +
+        "/1000.0f; pods.lateralX=" +
+        c.lateralX +
+        "/1000.0f;",
+      " imu.address=" +
+        (c.imuHigh ? "0x69" : "0x68") +
+        "; imu.bias=" +
+        c.bias +
+        "*rp::deg;",
+      " if(!imu.begin()||!pods.begin(imu)){robot.emergencyStop();" +
+        (bench ? "bench.begin(" + fingerprint(c) + ");" : "") +
+        "return;}",
+      " if(!robot.begin(c,profile,&pods," +
+        Boolean(c.feedback) +
+        ")||!robot.useStopPin(34))return;",
+      c.feedback
+        ? " rp::megaPods().begin(robot);"
+        : " // Parallel A/B: D2/D26. Lateral A/B: D3/D27. Rising edge.",
+    );
+  }
+  if (bench) {
+    let body = lines.slice(lines.indexOf(" RobotConfig c;"));
+    if (risks.length)
+      body = body.slice(
+        0,
+        body.indexOf(
+          " Path p; p.speed=c.speed; p.accel=c.accel; p.brake=c.brake;",
+        ),
+      );
+    return (
+      [
+        "// Practice only. Isolate motor power before setup. D30 hold, D34 stop feedback.",
+        "#include <Bench.h>",
+        ...sensor,
+        "RoboRobot robot; rp::Bench bench; PathChain route;",
+        "void setup(){",
+      ]
+        .concat(body, [
+          " bench.begin(" + fingerprint(c) + ");",
+          "}",
+          "void loop(){bench.update(robot,route,Pose(" +
+            c.points[0].join(",") +
+            "," +
+            c.angles[0] +
+            "*rp::deg));}",
+        ])
+        .join("\n") + "\n"
+    );
+  }
   if (c.solo) {
     let head = [
       "// Solo 2027 V1.1 | " +
@@ -314,6 +414,7 @@ function generate(c) {
       "// D30 local start, D31 freeze (open), D32 resume. D34 hardwired stop feedback.",
       "// Arrange separate physical power cutoff. Validate on stand. No remote stop.",
       "#include <Solo2027.h>",
+      ...sensor,
       "RoboRobot robot;",
       "rp::SoloInputs gate;",
       "PathChain route;",
@@ -331,6 +432,7 @@ function generate(c) {
         .join("\n") + "\n"
     );
   }
+  lines.unshift(...sensor);
   return (
     lines
       .concat([

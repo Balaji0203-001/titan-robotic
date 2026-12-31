@@ -20,7 +20,15 @@ struct MPU6050 : IMU {
   bool begin() {
     Wire.begin();
     Wire.setWireTimeout(3000, true);
-    return reg(0x6b, 1) && reg(0x1b, 0);
+    Wire.beginTransmission(address);
+    Wire.write(0x75);
+    if (Wire.endTransmission(false) ||
+        Wire.requestFrom(address, uint8_t(1)) != 1 || Wire.read() != 0x68)
+      return false;
+    if (!reg(0x6b, 1) || !reg(0x1b, 0) || !reg(0x1a, 3))
+      return false;
+    delay(100); // Sensor startup only, before any actuator is enabled.
+    return true;
   }
   bool sample(float dt, float &yaw, float &rate) override {
     Wire.beginTransmission(address);

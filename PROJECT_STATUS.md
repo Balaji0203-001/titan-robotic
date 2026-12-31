@@ -1,3 +1,7 @@
+# RoboPath 0.3.0
+
+See [Mecanum tuning](docs/Mecanum-Tuning.md). The generated two-pod example is covered by tools/replay.py with simulated gyro, ideal wheel response with lag and quantized tracking counts. Bench and tracking tests cover trial gating and sensor handling. Browser tests use synthetic packets. No physical robot was connected. The following measurements are historical.
+
 # Solo 2027 · RoboPath 0.2.0 verification
 
 Based on the supplied October 2026 Rulebook V1.1, Redline V1.1 and Appendix V1.1. See docs/SOLO.md for the drawing register, conventions, limits, wiring and restrictions. STATUS-0.1.md records the older bench version only.

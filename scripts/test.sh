@@ -8,3 +8,4 @@ for f in tests/*.cpp; do
  "$tmp/check"
  echo "PASS $f"
 done
+python3 tools/replay.py

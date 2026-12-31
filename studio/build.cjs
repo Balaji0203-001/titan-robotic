@@ -1,7 +1,13 @@
 const fs = require("node:fs"),
   read = (p) => fs.readFileSync("src/" + p, "utf8");
-const model = read("solo.js") + "\n" + read("model.js");
+const model = read("fit.js") + "\n" + read("solo.js") + "\n" + read("model.js");
 const {
+  podOffsets,
+  corrected,
+  stopping,
+  fitLog,
+  parseBench,
+  frame,
   generate,
   demo,
   sample,
@@ -13,7 +19,7 @@ const {
   newMatch,
 } = new Function(
   model +
-    ";return {generate,demo,sample,crc,validate,field,tally,review,newMatch}",
+    ";return {podOffsets,corrected,stopping,fitLog,parseBench,frame,generate,demo,sample,crc,validate,field,tally,review,newMatch}",
 )();
 const assert = require("node:assert");
 assert.equal(crc(Buffer.from("123456789")), 0x29b1);
@@ -38,10 +44,17 @@ if (fs.existsSync("src/ui.js")) {
           model +
           "\n" +
           (fs.existsSync("src/rules.local.json")
-            ? "const rulePages=" + JSON.stringify(JSON.parse(read("rules.local.json"))).replaceAll("<", "\\u003c") + ";"
+            ? "const rulePages=" +
+              JSON.stringify(JSON.parse(read("rules.local.json"))).replaceAll(
+                "<",
+                "\\u003c",
+              ) +
+              ";"
             : read("rules.js")) +
           "\n" +
           read("game.js") +
+          "\n" +
+          read("bench.js") +
           "\n" +
           read("ui.js"),
       ),
@@ -138,3 +151,29 @@ for (let [name, cfg] of Object.entries({
   fs.mkdirSync("generated/" + name, { recursive: true });
   fs.writeFileSync("generated/" + name + "/" + name + ".ino", generate(cfg));
 }
+
+fs.mkdirSync("generated/ChassisTune", { recursive: true });
+fs.writeFileSync("generated/ChassisTune/ChassisTune.ino", generate(demo, true));
+assert.deepEqual(podOffsets(demo, -600, 300, 90), [100, 50]);
+assert.equal(corrected(1, 1000, 800), 1.25);
+assert.throws(() => corrected(1, 90, -90));
+assert(Math.abs(stopping(0.2, 0.048, 0.04) - 0.5) < 1e-6);
+assert.throws(() => stopping(0.1, 0.002, 0.05));
+assert(
+  generate({ ...demo, forwardScale: 1.15, leftBrake: 0.25 }).includes(
+    "profile.leftBrake=0.25",
+  ),
+);
+assert(generate(demo).includes("trim[i]"));
+assert(!generate(demo).includes("Bench.h"));
+assert(!generate({ ...demo, bodyW: 0.8 }, true).includes("route.add"));
+let trial = Array.from({ length: 36 }, (_, i) => ({
+  mode: 5,
+  phase: i < 16 ? 2 : 3,
+  ms: i * 40,
+  pose: [i < 16 ? i * 0.008 : 0.128 + (i - 16) * 0.001, 0, 0],
+}));
+assert(Math.abs(fitLog(trial).speed - 0.2) < 1e-5);
+let packet = new Uint8Array(48);
+packet[46] = 37;
+assert.equal(parseBench(frame(35, 0, packet)).mode, 5);

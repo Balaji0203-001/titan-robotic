@@ -21,6 +21,7 @@ let c = structuredClone(demo),
 const fmt = (x) => x.toFixed(2),
   warn = (e) => ($("warning").textContent = e.message || e);
 function snapshot() {
+  cancelTrial();
   playing = false;
   undo.push(structuredClone(c));
   if (undo.length > 40) undo.shift();
@@ -74,7 +75,7 @@ $("json").onchange = async (e) => {
     let t = await file.text();
     change(() => {
       if (port || socket) throw Error("Disconnect the bench link first");
-      c = JSON.parse(t);
+      c = { ...defaults, pods: 0, feedback: 1, ...JSON.parse(t) };
       selected = 0;
     });
     e.target.value = "";
@@ -100,13 +101,14 @@ for (let id of ["undo", "redo"])
   });
 const tabs = [
   "Solo",
+  "Tuning",
   "Paths",
   "Score",
   "Rules",
   "Robot",
   "Arena",
   "Simulation",
-  "Tuning",
+
   "Telemetry",
   "Code",
   "Guide",
@@ -124,6 +126,7 @@ function panel() {
     .join("");
   for (let b of $("tabs").children)
     b.onclick = () => {
+      cancelTrial();
       tab = b.textContent;
       render();
     };
@@ -258,18 +261,26 @@ function panel() {
   if (tab === "Robot") {
     p.innerHTML +=
       '<label>Drive<select id="drive"><option>HOLONOMIC_3</option><option>X_DRIVE</option><option>MECANUM</option></select></label>' +
-      inputs({
-        length: "Wheelbase / tri span",
-        width: "Track",
-        diameter: "Wheel diameter",
-        ppr: "Pulses / turn",
-        mode: "Decode ×1 or ×2",
-        ratio: "Encoder turns / wheel",
-        rpm: "Wheel RPM at cap",
-        invert: "Motor inversion mask",
-        reverse: "Encoder inversion mask",
-      }) +
-      "<p>Bit 0 maps to wheel 1. Mega defaults · PWM 5–8, DIR 22–25, A 2/3/18/19, B 26–29. Three-wheel mode uses the first three.</p>";
+      (c.feedback
+        ? inputs({
+            length: "Wheelbase / tri span",
+            width: "Track",
+            diameter: "Wheel diameter",
+            ppr: "Pulses / turn",
+            mode: "Decode ×1 or ×2",
+            ratio: "Encoder turns / wheel",
+            rpm: "Wheel RPM at cap",
+            invert: "Motor inversion mask",
+            reverse: "Encoder inversion mask",
+          })
+        : inputs({
+            length: "Wheelbase / tri span",
+            width: "Track",
+            diameter: "Drive wheel diameter",
+            rpm: "Wheel RPM at cap",
+            invert: "Motor inversion mask",
+          })) +
+      "<p>Bit 0 maps to wheel 1. Mega defaults · PWM 5–8, DIR 22–25, Configure the feedback type in Tuning → Localization. For the two-pod setup without motor encoders use D2/D26 forward and D3/D27 left.</p>";
     $("drive").value = c.drive;
     $("drive").onchange = (e) => change(() => (c.drive = e.target.value));
   }
@@ -297,24 +308,7 @@ function panel() {
         hz: "Update rate · Hz",
       }) +
       "<p>The orange trace includes wheel saturation and first-order lag. Heading is ideal. The time estimate assumes a stop at each segment. Firmware also corrects endpoint error.</p>";
-  if (tab === "Tuning") {
-    p.innerHTML +=
-      inputs({
-        position: "Position Kp",
-        heading: "Heading Kp",
-        wheel: "Wheel Kp",
-        integral: "Wheel Ki",
-      }) +
-      '<button id="send">Send gains to disarmed Mega</button><p>Volatile settings only. Save JSON to keep a copy. The preview uses position gain. Validate wheel gains on a stand.</p>';
-    bind("send", () =>
-      send(
-        4,
-        new Uint8Array(
-          new Float32Array([c.position, c.heading, c.wheel, c.integral]).buffer,
-        ),
-      ),
-    );
-  }
+  if (tab === "Tuning") tunePanel(p, inputs);
   if (!c.solo && tab === "Telemetry")
     p.innerHTML +=
       '<div id="live">' +
@@ -347,11 +341,11 @@ function panel() {
       "<ol><li>Install RoboPath.zip through Arduino IDE. Select Mega 2560.</li><li>Measure geometry and wheel RPM at the configured PWM cap. Verify direction and counts on a stand.</li><li>Set arena dimensions, edit your route and inspect playback. Check clearance independently.</li><li>Review the exported sketch and wiring guide. Use an independent power cutoff and NC stop input D34 to ground.</li><li>Studio uses the bridge USB port. Generated sketches accept A on the separate Mega USB console to start once and ! to stop. Never rely on wireless stop alone.</li></ol>";
   if (c.solo && tab === "Guide")
     p.innerHTML =
-      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.2.0 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
+      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.3.0 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
   if (c.solo && tab === "Telemetry")
     p.innerHTML =
       "<p>Bench link unavailable in the Solo profile. Rule 11 restricts communication. Rule 12.2 prohibits a remote emergency stop.</p>";
-  if (c.solo && tab === "Tuning") $("send").hidden = true;
+
   p.querySelectorAll("[data-key]").forEach(
     (el) =>
       (el.onchange = () =>
@@ -649,6 +643,10 @@ function receive(b) {
   if (b.length < 6 || b[0] !== 165 || b.length !== b[3] + 6 || b[3] > 48)
     return;
   if (crc(b.slice(1, -2)) !== (b.at(-2) | (b.at(-1) << 8))) return;
+  if (b[1] === 35 && b[3] === 48) {
+    onBench(b);
+    return;
+  }
   if (b[1] === 3) {
     warn(b[4] ? "Command acknowledged" : "Command rejected");
     return;
@@ -696,7 +694,7 @@ setInterval(
   250,
 );
 bind("connect", async () => {
-  if (c.solo) return;
+  if (c.solo && tab !== "Tuning") return;
   if (socket) return warn("Disconnect relay first");
   if (reader) {
     await reader.cancel();
@@ -732,6 +730,7 @@ bind("connect", async () => {
   } catch (e) {
     warn(e);
   } finally {
+    clearBench();
     reader?.releaseLock();
     reader = null;
     await port?.close().catch(() => {});

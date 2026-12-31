@@ -365,3 +365,71 @@ button:disabled {
 .found {
   background: #fff1a9;
 }
+.stages {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.stages button {
+  text-align: left;
+}
+.wheel {
+  border-top: 1px solid #dce4e4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wheel input,
+.confirm input {
+  width: auto;
+  accent-color: #087967;
+}
+.confirm {
+  justify-content: start;
+}
+#benchStatus,
+#benchNumbers,
+#peak {
+  font: 12px/1.55 monospace;
+  white-space: pre-wrap;
+}
+#benchStatus {
+  padding: 9px;
+  background: #fff2d8;
+  border-radius: 6px;
+}
+#benchStatus.ok {
+  background: #dbf5e8;
+}
+#benchNumbers,
+#peak {
+  margin: 10px 0;
+}
+#benchPlot {
+  background: #eff5f6;
+  width: 100%;
+  border-radius: 8px;
+}
+#axis,
+#trialMode {
+  width: 100%;
+}
+#panel:has(.stages) {
+  max-height: 75vh;
+  overflow: auto;
+}
+.stages {
+  position: sticky;
+  top: -20px;
+  background: white;
+  padding: 8px 0;
+  z-index: 1;
+}
+#abort {
+  color: #ab321f;
+}
+@media (max-width: 850px) {
+  #panel:has(.stages) {
+    max-height: none;
+  }
+}
