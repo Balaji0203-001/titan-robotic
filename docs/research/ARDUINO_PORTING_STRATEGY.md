@@ -1,0 +1,2 @@
+# Port strategy
+Preserve the geometry of projecting onto a curve and transforming local twists. Use floats, cubic degree elevation, bounded search, constant-size queues and a precomputed left inverse. Replace the upstream brake model with a speed envelope from v² = 2ad. Validate through host round trips, AVR compilation and later low-energy hardware trials. Keep the Mega authoritative if the bridge disappears.

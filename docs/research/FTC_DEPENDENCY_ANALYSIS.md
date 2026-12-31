@@ -1,0 +1,2 @@
+# Hardware boundary
+PedroPathing/revhub/build.gradle.kts links core and declares compileOnly FTC. gradle/libs.versions.toml selects RobotCore and Hardware 12.0.0. HardwareMap lookup, DcMotor zero power behavior, hub reads and FTC timers require replacement. Quickstart includes FtcRobotController and TeamCode. No Android deployment, SDK binaries or FTC dashboard belong in the AVR build. Use pin binding, interrupt snapshots, monotonic unsigned microseconds and a separate serial display instead.

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoboPath Studio</title><style>/*STYLE*/</style>
+<header><b><svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 23C4 0 24 28 24 5" stroke="#88efcb" stroke-width="3" fill="none"/><circle cx="4" cy="23" r="3" fill="white"/><circle cx="24" cy="5" r="3" fill="white"/></svg> RoboPath <span>Studio</span></b><div id="status">● Offline</div><button id="connect">Connect USB</button><button id="stop">Bench stop</button></header>
+<main><section class="row"><div><small id="session">ABU ROBOCON 2027 &nbsp; / &nbsp; SOLO · V1.1</small><h1 id="title">Route workspace</h1></div><div class="buttons"><button id="preset">Reset Solo</button><button id="load">Open</button><button id="save">Save JSON</button><button id="export" class="primary">Export .ino ↓</button></div></section>
+<nav id="tabs"></nav><div id="warning" role="alert"></div>
+<div class="layout"><div class="card"><section class="row toolbar"><b id="dimension"></b><div><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></div></section>
+<div id="audit"></div><svg id="arena" aria-label="Path editor"></svg>
+<div id="location"></div><section class="row player"><button id="play" class="primary">▶ Play</button><input id="time" type="range" value="0" min="0" max="1000" aria-label="Playback time"><output id="elapsed"></output></section>
+<div class="legend"><span>● Planned</span><span>● Simulated</span><span id="speed"></span></div><svg id="graph" viewBox="0 0 600 72" aria-label="Velocity chart"></svg></div>
+<aside class="card"><div id="metrics"></div><div id="panel"></div></aside></div>
+<footer>Offline model · Field origin at lower left · Distances in metres · No physical validation</footer></main>
+<input hidden type="file" accept=".json" id="json"><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="photo">
+<script>/*APP*/</script></html>

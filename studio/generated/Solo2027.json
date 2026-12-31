@@ -1,0 +1,781 @@
+{
+  "version": "Solo V1.1 October 2026",
+  "units": "mm",
+  "origin": "lower left, X right, Y up",
+  "size": [
+    11000,
+    11000
+  ],
+  "floorZ": [
+    0,
+    600,
+    900
+  ],
+  "rampRise": 600,
+  "stairRise": 150,
+  "stairRisers": 4,
+  "wallHeights": {
+    "outer": 100,
+    "divider": 50,
+    "perimeter": 50
+  },
+  "pillars": [
+    {
+      "x": 5500,
+      "y": 9750,
+      "height": 500,
+      "base": 0
+    },
+    {
+      "x": 5500,
+      "y": 5500,
+      "height": 800,
+      "base": 900
+    }
+  ],
+  "pillarDiameter": 270,
+  "cupDiameter": 180,
+  "cupDepth": 100,
+  "shapes": [
+    {
+      "id": "Red",
+      "x": 0,
+      "y": 0,
+      "w": 5500,
+      "h": 11000,
+      "color": "#f0d2d2",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "Red outside",
+      "x": 0,
+      "y": 0,
+      "w": 700,
+      "h": 700,
+      "color": "#df2222",
+      "label": "A",
+      "type": "start"
+    },
+    {
+      "id": "Red inside",
+      "x": 800,
+      "y": 0,
+      "w": 700,
+      "h": 700,
+      "color": "#df2222",
+      "label": "B",
+      "type": "start"
+    },
+    {
+      "id": "Red storage",
+      "x": 0,
+      "y": 10000,
+      "w": 2000,
+      "h": 1000,
+      "color": "#f0d2d2",
+      "label": "STORAGE",
+      "type": "storage"
+    },
+    {
+      "id": "Red L1",
+      "x": 2500,
+      "y": 2500,
+      "w": 3000,
+      "h": 6000,
+      "color": "#ebb4a0",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "Red retry",
+      "x": 3300,
+      "y": 7770,
+      "w": 700,
+      "h": 700,
+      "color": "#df2222",
+      "label": "RETRY",
+      "type": "retry"
+    },
+    {
+      "id": "Red ramp",
+      "x": 1500,
+      "y": 4700,
+      "w": 1000,
+      "h": 3500,
+      "color": "#c8968c",
+      "label": "RAMP",
+      "type": "area"
+    },
+    {
+      "id": "Red transfer",
+      "x": 1500,
+      "y": 3700,
+      "w": 1000,
+      "h": 1000,
+      "color": "#f5aa3c",
+      "label": "PASS",
+      "type": "area"
+    },
+    {
+      "id": "Red stair 1",
+      "x": 1500,
+      "y": 2800,
+      "w": 1000,
+      "h": 300,
+      "color": "#ebb4a0",
+      "label": "1",
+      "type": "step"
+    },
+    {
+      "id": "Red stair 2",
+      "x": 1500,
+      "y": 3100,
+      "w": 1000,
+      "h": 300,
+      "color": "#ebb4a0",
+      "label": "2",
+      "type": "step"
+    },
+    {
+      "id": "Red stair 3",
+      "x": 1500,
+      "y": 3400,
+      "w": 1000,
+      "h": 300,
+      "color": "#ebb4a0",
+      "label": "3",
+      "type": "step"
+    },
+    {
+      "id": "Blue",
+      "x": 5500,
+      "y": 0,
+      "w": 5500,
+      "h": 11000,
+      "color": "#aad2e6",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "Blue outside",
+      "x": 10300,
+      "y": 0,
+      "w": 700,
+      "h": 700,
+      "color": "#3200ff",
+      "label": "A",
+      "type": "start"
+    },
+    {
+      "id": "Blue inside",
+      "x": 9500,
+      "y": 0,
+      "w": 700,
+      "h": 700,
+      "color": "#3200ff",
+      "label": "B",
+      "type": "start"
+    },
+    {
+      "id": "Blue storage",
+      "x": 9000,
+      "y": 10000,
+      "w": 2000,
+      "h": 1000,
+      "color": "#aad2e6",
+      "label": "STORAGE",
+      "type": "storage"
+    },
+    {
+      "id": "Blue L1",
+      "x": 5500,
+      "y": 2500,
+      "w": 3000,
+      "h": 6000,
+      "color": "#96d7dc",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "Blue retry",
+      "x": 7000,
+      "y": 7770,
+      "w": 700,
+      "h": 700,
+      "color": "#3200ff",
+      "label": "RETRY",
+      "type": "retry"
+    },
+    {
+      "id": "Blue ramp",
+      "x": 8500,
+      "y": 4700,
+      "w": 1000,
+      "h": 3500,
+      "color": "#82b4c8",
+      "label": "RAMP",
+      "type": "area"
+    },
+    {
+      "id": "Blue transfer",
+      "x": 8500,
+      "y": 3700,
+      "w": 1000,
+      "h": 1000,
+      "color": "#3caaf5",
+      "label": "PASS",
+      "type": "area"
+    },
+    {
+      "id": "Blue stair 1",
+      "x": 8500,
+      "y": 2800,
+      "w": 1000,
+      "h": 300,
+      "color": "#96d7dc",
+      "label": "1",
+      "type": "step"
+    },
+    {
+      "id": "Blue stair 2",
+      "x": 8500,
+      "y": 3100,
+      "w": 1000,
+      "h": 300,
+      "color": "#96d7dc",
+      "label": "2",
+      "type": "step"
+    },
+    {
+      "id": "Blue stair 3",
+      "x": 8500,
+      "y": 3400,
+      "w": 1000,
+      "h": 300,
+      "color": "#96d7dc",
+      "label": "3",
+      "type": "step"
+    },
+    {
+      "id": "L1 shared 2530",
+      "x": 5000,
+      "y": 2530,
+      "w": 1000,
+      "h": 750,
+      "color": "#f5f0c8",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "L1 shared 7720",
+      "x": 5000,
+      "y": 7720,
+      "w": 1000,
+      "h": 750,
+      "color": "#f5f0c8",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "Sky grid",
+      "x": 4900,
+      "y": 650,
+      "w": 1200,
+      "h": 1200,
+      "color": "#f5f0c8",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "Mustika shared",
+      "x": 5000,
+      "y": 9250,
+      "w": 1000,
+      "h": 1000,
+      "color": "#f5f0c8",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "L2",
+      "x": 4000,
+      "y": 4000,
+      "w": 3000,
+      "h": 3000,
+      "color": "#bebeb9",
+      "label": "",
+      "type": "area"
+    },
+    {
+      "id": "R1",
+      "x": 2530,
+      "y": 2530,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "R1",
+      "type": "spot"
+    },
+    {
+      "id": "S1",
+      "x": 5250,
+      "y": 2530,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "S1",
+      "type": "spot"
+    },
+    {
+      "id": "B1",
+      "x": 7970,
+      "y": 2530,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "B1",
+      "type": "spot"
+    },
+    {
+      "id": "T1",
+      "x": 4000,
+      "y": 4000,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "T1",
+      "type": "spot"
+    },
+    {
+      "id": "T2",
+      "x": 6500,
+      "y": 4000,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "T2",
+      "type": "spot"
+    },
+    {
+      "id": "R2",
+      "x": 2530,
+      "y": 7970,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "R2",
+      "type": "spot"
+    },
+    {
+      "id": "S2",
+      "x": 5250,
+      "y": 7970,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "S2",
+      "type": "spot"
+    },
+    {
+      "id": "B2",
+      "x": 7970,
+      "y": 7970,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "B2",
+      "type": "spot"
+    },
+    {
+      "id": "T3",
+      "x": 4000,
+      "y": 6500,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "T3",
+      "type": "spot"
+    },
+    {
+      "id": "T4",
+      "x": 6500,
+      "y": 6500,
+      "w": 500,
+      "h": 500,
+      "color": "#286432",
+      "label": "T4",
+      "type": "spot"
+    },
+    {
+      "id": "wall1",
+      "x": 5485,
+      "y": 0,
+      "w": 30,
+      "h": 650,
+      "color": "#643e00",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall2",
+      "x": 5485,
+      "y": 1850,
+      "w": 30,
+      "h": 650,
+      "color": "#643e00",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall3",
+      "x": 5485,
+      "y": 3280,
+      "w": 30,
+      "h": 720,
+      "color": "#643e00",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall4",
+      "x": 5485,
+      "y": 7000,
+      "w": 30,
+      "h": 720,
+      "color": "#643e00",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall5",
+      "x": 5485,
+      "y": 8500,
+      "w": 30,
+      "h": 750,
+      "color": "#643e00",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall6",
+      "x": 5485,
+      "y": 10250,
+      "w": 30,
+      "h": 750,
+      "color": "#643e00",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall7",
+      "x": 2500,
+      "y": 2530,
+      "w": 30,
+      "h": 1170,
+      "color": "#bebeb9",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall8",
+      "x": 2500,
+      "y": 4700,
+      "w": 30,
+      "h": 3770,
+      "color": "#bebeb9",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall9",
+      "x": 8470,
+      "y": 2530,
+      "w": 30,
+      "h": 1170,
+      "color": "#bebeb9",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall10",
+      "x": 8470,
+      "y": 4700,
+      "w": 30,
+      "h": 3770,
+      "color": "#bebeb9",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall11",
+      "x": 2500,
+      "y": 2500,
+      "w": 6000,
+      "h": 30,
+      "color": "#bebeb9",
+      "label": "",
+      "type": "wall"
+    },
+    {
+      "id": "wall12",
+      "x": 2500,
+      "y": 8470,
+      "w": 6000,
+      "h": 30,
+      "color": "#bebeb9",
+      "label": "",
+      "type": "wall"
+    }
+  ],
+  "spots": [
+    {
+      "id": "R1",
+      "x": 2530,
+      "y": 2530,
+      "level": 1,
+      "owner": "Red"
+    },
+    {
+      "id": "S1",
+      "x": 5250,
+      "y": 2530,
+      "level": 1,
+      "owner": "Shared"
+    },
+    {
+      "id": "B1",
+      "x": 7970,
+      "y": 2530,
+      "level": 1,
+      "owner": "Blue"
+    },
+    {
+      "id": "T1",
+      "x": 4000,
+      "y": 4000,
+      "level": 2,
+      "owner": "Shared"
+    },
+    {
+      "id": "T2",
+      "x": 6500,
+      "y": 4000,
+      "level": 2,
+      "owner": "Shared"
+    },
+    {
+      "id": "R2",
+      "x": 2530,
+      "y": 7970,
+      "level": 1,
+      "owner": "Red"
+    },
+    {
+      "id": "S2",
+      "x": 5250,
+      "y": 7970,
+      "level": 1,
+      "owner": "Shared"
+    },
+    {
+      "id": "B2",
+      "x": 7970,
+      "y": 7970,
+      "level": 1,
+      "owner": "Blue"
+    },
+    {
+      "id": "T3",
+      "x": 4000,
+      "y": 6500,
+      "level": 2,
+      "owner": "Shared"
+    },
+    {
+      "id": "T4",
+      "x": 6500,
+      "y": 6500,
+      "level": 2,
+      "owner": "Shared"
+    }
+  ],
+  "sky": [
+    {
+      "x": 5000,
+      "y": 1550,
+      "red": "N"
+    },
+    {
+      "x": 5400,
+      "y": 1550,
+      "red": "W"
+    },
+    {
+      "x": 5800,
+      "y": 1550,
+      "red": "S"
+    },
+    {
+      "x": 5200,
+      "y": 1350,
+      "red": "E"
+    },
+    {
+      "x": 5600,
+      "y": 1350,
+      "red": "E"
+    },
+    {
+      "x": 5000,
+      "y": 1150,
+      "red": "S"
+    },
+    {
+      "x": 5800,
+      "y": 1150,
+      "red": "N"
+    },
+    {
+      "x": 5200,
+      "y": 950,
+      "red": "W"
+    },
+    {
+      "x": 5600,
+      "y": 950,
+      "red": "W"
+    },
+    {
+      "x": 5000,
+      "y": 750,
+      "red": "N"
+    },
+    {
+      "x": 5400,
+      "y": 750,
+      "red": "E"
+    },
+    {
+      "x": 5800,
+      "y": 750,
+      "red": "S"
+    }
+  ],
+  "fences": [
+    [
+      5485,
+      0,
+      30,
+      650
+    ],
+    [
+      5485,
+      1850,
+      30,
+      650
+    ],
+    [
+      5485,
+      3280,
+      30,
+      720
+    ],
+    [
+      5485,
+      7000,
+      30,
+      720
+    ],
+    [
+      5485,
+      8500,
+      30,
+      750
+    ],
+    [
+      5485,
+      10250,
+      30,
+      750
+    ],
+    [
+      2500,
+      2530,
+      30,
+      1170
+    ],
+    [
+      2500,
+      4700,
+      30,
+      3770
+    ],
+    [
+      8470,
+      2530,
+      30,
+      1170
+    ],
+    [
+      8470,
+      4700,
+      30,
+      3770
+    ],
+    [
+      2500,
+      2500,
+      6000,
+      30
+    ],
+    [
+      2500,
+      8470,
+      6000,
+      30
+    ]
+  ],
+  "objects": {
+    "earth": {
+      "edge": 350,
+      "grams": 600,
+      "perTeam": 20
+    },
+    "sky": {
+      "edge": 200,
+      "grams": 220,
+      "shared": 12
+    },
+    "blockMassTolerancePercent": 20,
+    "defaultTolerancePercent": 5,
+    "mustika": "Mikasa V300W size 5, 650–670 mm circumference, approx. 210 mm diameter"
+  },
+  "limits": {
+    "setupSeconds": 60,
+    "matchSeconds": 180,
+    "start": [
+      700,
+      700,
+      700
+    ],
+    "extended": [
+      1400,
+      1000,
+      1200
+    ],
+    "combinedKg": 60,
+    "nominalV": 24,
+    "peakV": 42,
+    "pressureKPa": 600,
+    "TR": 3,
+    "BR": 2,
+    "shippingBox": [
+      1500,
+      800,
+      900
+    ],
+    "grossShippingKg": 180,
+    "maxEarthStack": 2
+  }
+}

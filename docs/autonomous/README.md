@@ -1,0 +1,7 @@
+# Paths and actions
+
+Start with Basic, Coordinate, Bezier and Chain. A Path stores one segment. addLine and the three or four Point versions of addBezier replace it. Use PathChain.add for up to five connected segments. Use setConstantHeading, setLinearHeading, tangentHeading or a static custom(float t) function returning radians. reverse swaps endpoints and linear headings. Adapt custom functions manually for reversed parameterization. callback runs once on crossing marker. Keep callbacks short and nonblocking.
+
+The follower uses four bounded projection steps, a 16-interval chord table, a curvature speed cap and a stopping envelope. It blends nearly aligned joins. Avoid cusps, loops within a segment, duplicate endpoint handles and discontinuous headings. Split tight turns and check actual stop distance. Endpoint tolerances default to 15 mm and 0.04 rad with a 20 second active timeout per segment. These are targets only. Re-establish the start pose and check clearance before arming.
+
+Include mechanisms/Sequence.h. Build up to 12 moveToCm, waitMs, setOutput and until steps. Check begin(robot), then call update(robot,millis()) every pass after robot.update(). An output persists across subsequent moves until changed or cancelled. Output callbacks must de-energize on zero. Contact checks need an explicit timeout. Call cancel(robot) to abort the whole routine. A latched fault clears outputs on the next scheduler pass. Use independent electrical interlocks for hazardous mechanisms. See Mechanism and RoboCon.

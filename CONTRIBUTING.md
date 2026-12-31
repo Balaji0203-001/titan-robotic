@@ -1,0 +1,1 @@
+Use SI units inside the library. Preserve allocation bounds and fail-closed behavior. Add deterministic regression tests for changes. Run the README checks and record board, core version and size deltas. Keep hardware observations separate from simulations. Do not commit credentials or upstream checkouts. Include the exact robot geometry and revision with any bench results.

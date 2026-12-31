@@ -1,0 +1,8 @@
+references/*/
+.pio/
+node_modules/
+dist/
+*.elf
+__pycache__/
+
+/studio/src/rules.local.json

@@ -1,0 +1,13 @@
+{
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "typescript": "5.8"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs",
+    "lint": "eslint src",
+    "check": "tsc --noEmit --allowJs --checkJs --target ES2022 --skipLibCheck src/*.js"
+  }
+}
