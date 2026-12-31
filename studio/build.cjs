@@ -43,7 +43,7 @@ if (fs.existsSync("src/ui.js")) {
         () =>
           model +
           "\n" +
-          (fs.existsSync("src/rules.local.json")
+          (!process.argv.includes("--pages") && fs.existsSync("src/rules.local.json")
             ? "const rulePages=" +
               JSON.stringify(JSON.parse(read("rules.local.json"))).replaceAll(
                 "<",
@@ -177,3 +177,7 @@ assert(Math.abs(fitLog(trial).speed - 0.2) < 1e-5);
 let packet = new Uint8Array(48);
 packet[46] = 37;
 assert.equal(parseBench(frame(35, 0, packet)).mode, 5);
+
+if (process.argv.includes("--pages")) {
+  fs.copyFileSync("dist/RoboPathStudio.html", "../index.html");
+}

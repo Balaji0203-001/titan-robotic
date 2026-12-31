@@ -1,0 +1,3029 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoboPath Studio</title><style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #193238;
+  background: #f3f6f6;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+header,
+.row,
+header b,
+.buttons,
+nav,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  background: #102c32;
+  color: white;
+  padding: 15px 5%;
+}
+header b {
+  font-size: 20px;
+  letter-spacing: -0.7px;
+  margin-right: auto;
+}
+header span {
+  color: #8ee6ca;
+  font-weight: 400;
+}
+#status {
+  font-size: 12px;
+  color: #b6cccb;
+}
+button,
+select,
+input {
+  font: inherit;
+  border: 1px solid #d6e1e1;
+  border-radius: 7px;
+  color: inherit;
+  background: white;
+  padding: 9px 12px;
+  min-width: 0;
+}
+button {
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+}
+button:hover {
+  border-color: #148876;
+  background: #dff4ed;
+  color: #125f55;
+}
+header button {
+  background: #234249;
+  border-color: #496266;
+}
+#stop {
+  background: #9c342e;
+  color: white;
+  border: none;
+}
+.primary {
+  background: #087967;
+  color: white;
+  border-color: #087967;
+}
+main {
+  width: min(1200px, 93%);
+  margin: 26px auto;
+}
+.row {
+  justify-content: space-between;
+}
+h1 {
+  font-size: 28px;
+  margin: 4px 0;
+  letter-spacing: -1px;
+}
+small,
+footer {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #587077;
+  font-weight: 600;
+}
+nav {
+  margin: 14px 0;
+  overflow: auto;
+  gap: 5px;
+}
+nav button {
+  background: none;
+  border: none;
+  color: #60757c;
+  white-space: nowrap;
+}
+nav .chosen {
+  color: #006c59;
+  background: #ceeee5;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 345px;
+  gap: 18px;
+  align-items: start;
+}
+.card {
+  background: white;
+  border: 1px solid #d9e3e4;
+  box-shadow: 0 3px 9px #19323808;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.toolbar,
+.player,
+.legend {
+  padding: 13px 20px;
+}
+.toolbar button {
+  border: 0;
+  color: #537078;
+  padding: 6px;
+}
+#arena {
+  display: block;
+  width: 100%;
+  height: min(49vh, 490px);
+  background: #e6efee;
+  touch-action: none;
+}
+#arena circle {
+  cursor: grab;
+}
+#time {
+  flex: 1;
+  accent-color: #09826b;
+  padding: 0;
+}
+output,
+#speed {
+  font: 12px monospace;
+}
+.legend {
+  border-top: 1px solid #e3ecec;
+  color: #037563;
+  font-size: 12px;
+  padding-bottom: 0;
+}
+.legend span:nth-child(2) {
+  color: #ba531a;
+}
+#speed {
+  margin-left: auto;
+}
+#graph {
+  width: 100%;
+  max-height: 95px;
+  padding: 0 15px;
+}
+#metrics {
+  display: flex;
+  justify-content: space-between;
+  padding: 19px;
+  background: #f8fbfa;
+  border-bottom: 1px solid #dae4e4;
+}
+#metrics b {
+  display: block;
+  font-size: 19px;
+  margin-top: 4px;
+}
+#panel {
+  padding: 19px;
+}
+h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+p,
+li {
+  line-height: 1.55;
+  color: #536b70;
+  font-size: 13px;
+}
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+label input {
+  width: 104px;
+  font-family: monospace;
+}
+label select {
+  max-width: 160px;
+}
+.buttons {
+  flex-wrap: wrap;
+}
+.item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 7px 0;
+  padding: 13px;
+}
+.selected {
+  background: #e1f6ee;
+  border-color: #128875;
+}
+#warning:not(:empty) {
+  background: #ffecd6;
+  padding: 12px;
+  margin: 10px 0;
+}
+footer {
+  margin: 18px 0;
+  letter-spacing: 0.3px;
+}
+pre {
+  overflow: auto;
+  max-height: 420px;
+  font-size: 12px;
+  line-height: 1.6;
+  background: #eff4f3;
+  padding: 12px;
+}
+#live {
+  white-space: pre-wrap;
+  font: 14px/1.8 monospace;
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  header,
+  .row {
+    flex-wrap: wrap;
+  }
+  header b {
+    width: 100%;
+  }
+  #arena {
+    height: 38vh;
+  }
+  .toolbar {
+    padding: 10px;
+  }
+  #panel {
+    padding: 15px;
+  }
+  main {
+    margin-top: 15px;
+  }
+}
+#audit {
+  padding: 9px 18px;
+  background: #e2f6ec;
+  color: #145c4b;
+  font-size: 12px;
+  line-height: 1.55;
+}
+#audit.issue {
+  background: #ffe9d8;
+  color: #953b12;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.layers {
+  display: grid;
+  grid-template-columns: 26px repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0;
+}
+.layers select {
+  padding: 5px;
+  font-size: 12px;
+}
+.scores {
+  display: flex;
+  justify-content: space-between;
+  color: #bb3029;
+  font-size: 24px;
+}
+.scores b + b {
+  color: #2454bc;
+}
+#arena {
+  height: min(65vh, 660px);
+}
+[hidden] {
+  display: none !important;
+}
+#arena g circle {
+  cursor: default;
+}
+@media (max-width: 600px) {
+  #arena {
+    height: 93vw;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  .buttons {
+    gap: 5px;
+  }
+  .buttons button {
+    padding: 8px;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+  .toolbar {
+    font-size: 12px;
+  }
+}
+.xy {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+.xy input {
+  padding: 6px;
+  font: 13px monospace;
+}
+#location {
+  background: #e6efee;
+  text-align: center;
+  font: 12px monospace;
+  white-space: pre-wrap;
+  padding: 0 0 10px;
+}
+#lookup,
+#rulePage {
+  width: 100%;
+  margin-bottom: 6px;
+}
+#rulesText {
+  position: relative;
+  max-height: 510px;
+  overflow: auto;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#rulesText div:empty {
+  height: 9px;
+}
+.found {
+  background: #fff1a9;
+}
+.stages {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.stages button {
+  text-align: left;
+}
+.wheel {
+  border-top: 1px solid #dce4e4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wheel input,
+.confirm input {
+  width: auto;
+  accent-color: #087967;
+}
+.confirm {
+  justify-content: start;
+}
+#benchStatus,
+#benchNumbers,
+#peak {
+  font: 12px/1.55 monospace;
+  white-space: pre-wrap;
+}
+#benchStatus {
+  padding: 9px;
+  background: #fff2d8;
+  border-radius: 6px;
+}
+#benchStatus.ok {
+  background: #dbf5e8;
+}
+#benchNumbers,
+#peak {
+  margin: 10px 0;
+}
+#benchPlot {
+  background: #eff5f6;
+  width: 100%;
+  border-radius: 8px;
+}
+#axis,
+#trialMode {
+  width: 100%;
+}
+#panel:has(.stages) {
+  max-height: 75vh;
+  overflow: auto;
+}
+.stages {
+  position: sticky;
+  top: -20px;
+  background: white;
+  padding: 8px 0;
+  z-index: 1;
+}
+#abort {
+  color: #ab321f;
+}
+@media (max-width: 850px) {
+  #panel:has(.stages) {
+    max-height: none;
+  }
+}
+</style>
+<header><b><svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 23C4 0 24 28 24 5" stroke="#88efcb" stroke-width="3" fill="none"/><circle cx="4" cy="23" r="3" fill="white"/><circle cx="24" cy="5" r="3" fill="white"/></svg> RoboPath <span>Studio</span></b><div id="status">● Offline</div><button id="connect">Connect USB</button><button id="stop">Bench stop</button></header>
+<main><section class="row"><div><small id="session">ABU ROBOCON 2027 &nbsp; / &nbsp; SOLO · V1.1</small><h1 id="title">Route workspace</h1></div><div class="buttons"><button id="preset">Reset Solo</button><button id="load">Open</button><button id="save">Save JSON</button><button id="export" class="primary">Export .ino ↓</button></div></section>
+<nav id="tabs"></nav><div id="warning" role="alert"></div>
+<div class="layout"><div class="card"><section class="row toolbar"><b id="dimension"></b><div><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></div></section>
+<div id="audit"></div><svg id="arena" aria-label="Path editor"></svg>
+<div id="location"></div><section class="row player"><button id="play" class="primary">▶ Play</button><input id="time" type="range" value="0" min="0" max="1000" aria-label="Playback time"><output id="elapsed"></output></section>
+<div class="legend"><span>● Planned</span><span>● Simulated</span><span id="speed"></span></div><svg id="graph" viewBox="0 0 600 72" aria-label="Velocity chart"></svg></div>
+<aside class="card"><div id="metrics"></div><div id="panel"></div></aside></div>
+<footer>Offline model · Field origin at lower left · Distances in metres · No physical validation</footer></main>
+<input hidden type="file" accept=".json" id="json"><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="photo">
+<script>const defaults = {
+  forwardScale: 1,
+  leftScale: 1,
+  yawScale: 1,
+  forwardSpeed: 0.45,
+  leftSpeed: 0.4,
+  forwardBrake: 0.6,
+  leftBrake: 0.5,
+  lateralKp: 2,
+  delay: 0.04,
+  turnBrake: 1.8,
+  turn: 1,
+  alpha: 2,
+  cap: 96,
+  trim1: 1,
+  trim2: 1,
+  trim3: 1,
+  trim4: 1,
+  forwardFF: 1,
+  leftFF: 1,
+  turnFF: 1,
+  imuHigh: 0,
+  pods: 1,
+  feedback: 0,
+  podP: 600,
+  podS: 600,
+  podD: 50,
+  sideD: 50,
+  podMask: 0,
+  parallelY: 0,
+  lateralX: 0,
+  bias: 0,
+};
+const bounds = {
+  forwardScale: [0.25, 4],
+  leftScale: [0.25, 4],
+  yawScale: [0.25, 4],
+  forwardSpeed: [0.02, 2],
+  leftSpeed: [0.02, 2],
+  forwardBrake: [0.05, 5],
+  leftBrake: [0.05, 5],
+  lateralKp: [0.01, 10],
+  delay: [0, 0.5],
+  turnBrake: [0.05, 8],
+  turn: [0.1, 4],
+  alpha: [0.1, 8],
+  cap: [48, 96],
+  trim1: [0.25, 4],
+  trim2: [0.25, 4],
+  trim3: [0.25, 4],
+  trim4: [0.25, 4],
+  forwardFF: [0.5, 2],
+  leftFF: [0.5, 2],
+  turnFF: [0.5, 2],
+  imuHigh: [0, 1],
+  pods: [0, 1],
+  feedback: [0, 1],
+  podP: [1, 10000],
+  podS: [1, 10000],
+  podD: [5, 300],
+  sideD: [5, 300],
+  podMask: [0, 7],
+  parallelY: [-1000, 1000],
+  lateralX: [-1000, 1000],
+  bias: [-20, 20],
+};
+const calNames = Object.keys(defaults)
+  .slice(0, 10)
+  .concat(["forwardFF", "leftFF", "turnFF"]);
+function fingerprint(c) {
+  const v = [
+    c.drive,
+    ...Object.keys(fields).map((k) => c[k]),
+    c.points,
+    c.ends,
+    c.angles,
+    c.solo,
+    c.role,
+    c.zone,
+    c.team,
+    c.bodyL,
+    c.bodyW,
+    c.bodyH,
+    c.match?.layers,
+  ];
+  return crc(new TextEncoder().encode(JSON.stringify(v)));
+}
+function corrected(old, reference, reading) {
+  if (
+    !Number.isFinite(reference) ||
+    !Number.isFinite(reading) ||
+    reference * reading <= 0 ||
+    Math.abs(reading) < 1
+  )
+    throw Error("Check signs and enter a nonzero reference and reading.");
+  let n = (old * reference) / reading;
+  if (!(n >= 0.25 && n <= 4))
+    throw Error(
+      "Scale out of range. Verify PPR, gearing and wheel signs first.",
+    );
+  return +n.toFixed(5);
+}
+function stopping(v, d, delay) {
+  if (!(v > 0 && d > v * delay && Number.isFinite(v + d)))
+    throw Error("Need positive speed and drift beyond the delay distance.");
+  return (v * v) / (2 * (d - delay * v));
+}
+function parseBench(b) {
+  let a = new DataView(Uint8Array.from(b).buffer, 4);
+  let f = (i) => a.getFloat32(i, true);
+  let pose = [f(20), f(24), f(28)],
+    velocity = [f(32), f(36), f(40)];
+  if (![...pose, ...velocity].every(Number.isFinite))
+    throw Error("Invalid telemetry");
+  return {
+    ms: a.getUint32(0, true),
+    ticks: [0, 1, 2, 3].map((i) => a.getInt32(4 + 4 * i, true)),
+    pose,
+    velocity,
+    tag: a.getUint16(44, true),
+    mode: a.getUint8(46) & 15,
+    phase: a.getUint8(46) >> 4,
+    bits: a.getUint8(47),
+  };
+}
+function fitLog(rows) {
+  let moving = rows.filter((x) => x.phase === 2),
+    last = moving.at(-1);
+  if (!last || moving.length < 8) throw Error("Record a complete trial first.");
+  let i = rows.indexOf(last),
+    after = rows.slice(i + 1);
+  if (!after.length || after[0].phase !== 3 || after.at(-1).ms - last.ms < 600)
+    throw Error("Wait for the completed trial and coast samples.");
+  let a = moving.slice(-6)[0],
+    axis = last.mode - 5;
+  if (axis < 0 || axis > 2)
+    throw Error("Select a forward, strafe or turn trial.");
+  if (
+    rows
+      .slice(rows.indexOf(a))
+      .some((r, j) => j && r.ms - rows[rows.indexOf(a) + j - 1].ms > 100)
+  )
+    throw Error("Telemetry gap. Repeat the trial.");
+  let speed = ((last.pose[axis] - a.pose[axis]) * 1000) / (last.ms - a.ms);
+  let drift = after.at(-1).pose[axis] - after[0].pose[axis];
+  if (speed < 0.04 || drift < 0.003)
+    throw Error("Insufficient speed or drift. Enter measured values manually.");
+  return { speed, drift };
+}
+
+function podOffsets(c, da, db, degrees) {
+  if (!Number.isFinite(da + db + degrees) || Math.abs(degrees) < 60)
+    throw Error("Rotate in place at least 60° after calibrating distances.");
+  let h = (degrees * Math.PI) / 180;
+  return [
+    (-(c.podMask & 1 ? -1 : 1) * da * c.podD * Math.PI * c.forwardScale) /
+      (c.podP * h),
+    ((c.podMask & 2 ? -1 : 1) * db * c.sideD * Math.PI * c.leftScale) /
+      (c.podS * h),
+  ].map((x) => +x.toFixed(2));
+}
+
+// ABU 2027 V1.1. All dimensions below are nominal millimetres, lower left origin.
+function soloField() {
+  const shapes = [],
+    spots = [],
+    sky = [],
+    fences = [];
+  const add = (id, x, y, w, h, color, label = "", type = "area") =>
+    shapes.push({ id, x, y, w, h, color, label, type });
+  const wall = (x, y, w, h, barrier = false) => {
+    fences.push([x, y, w, h]);
+    add(
+      "wall" + fences.length,
+      x,
+      y,
+      w,
+      h,
+      barrier ? "#bebeb9" : "#643e00",
+      "",
+      "wall",
+    );
+  };
+  const spot = (id, x, y, level, owner = "Shared") => {
+    spots.push({ id, x, y, level, owner });
+    add(id, x, y, 500, 500, "#286432", id, "spot");
+  };
+  for (let i = 0; i < 2; i++) {
+    let team = i ? "Blue" : "Red",
+      side = i ? 5500 : 0,
+      g = i ? "#aad2e6" : "#f0d2d2",
+      z = i ? "#3200ff" : "#df2222",
+      l = i ? "#96d7dc" : "#ebb4a0",
+      x = i ? 8500 : 1500;
+    add(team, side, 0, 5500, 11000, g);
+    add(team + " outside", i ? 10300 : 0, 0, 700, 700, z, "A", "start");
+    add(team + " inside", i ? 9500 : 800, 0, 700, 700, z, "B", "start");
+    add(
+      team + " storage",
+      i ? 9000 : 0,
+      10000,
+      2000,
+      1000,
+      g,
+      "STORAGE",
+      "storage",
+    );
+    add(team + " L1", i ? 5500 : 2500, 2500, 3000, 6000, l);
+    add(team + " retry", i ? 7000 : 3300, 7770, 700, 700, z, "RETRY", "retry");
+    add(team + " ramp", x, 4700, 1000, 3500, i ? "#82b4c8" : "#c8968c", "RAMP");
+    add(
+      team + " transfer",
+      x,
+      3700,
+      1000,
+      1000,
+      i ? "#3caaf5" : "#f5aa3c",
+      "PASS",
+    );
+    for (let j = 0; j < 3; j++)
+      add(
+        team + " stair " + (j + 1),
+        x,
+        2800 + j * 300,
+        1000,
+        300,
+        l,
+        String(j + 1),
+        "step",
+      );
+  }
+  for (let y of [2530, 7720])
+    add("L1 shared " + y, 5000, y, 1000, 750, "#f5f0c8");
+  add("Sky grid", 4900, 650, 1200, 1200, "#f5f0c8");
+  add("Mustika shared", 5000, 9250, 1000, 1000, "#f5f0c8");
+  add("L2", 4000, 4000, 3000, 3000, "#bebeb9");
+  for (let i = 0; i < 2; i++) {
+    let y = i ? 7970 : 2530;
+    spot("R" + (i + 1), 2530, y, 1, "Red");
+    spot("S" + (i + 1), 5250, y, 1);
+    spot("B" + (i + 1), 7970, y, 1, "Blue");
+    for (let j = 0; j < 2; j++)
+      spot("T" + (1 + 2 * i + j), 4000 + 2500 * j, 4000 + 2500 * i, 2);
+  }
+  // Direction of red half viewed from above, Figure 4, north row first.
+  for (let [row, pattern] of [
+    "N.W.S",
+    ".E.E.",
+    "S...N",
+    ".W.W.",
+    "N.E.S",
+  ].entries()) {
+    for (let [col, red] of [...pattern].entries())
+      if (red !== ".")
+        sky.push({ x: 5000 + 200 * col, y: 1550 - 200 * row, red });
+  }
+  for (let [y, h] of [
+    [0, 650],
+    [1850, 650],
+    [3280, 720],
+    [7000, 720],
+    [8500, 750],
+    [10250, 750],
+  ])
+    wall(5485, y, 30, h);
+  for (let x of [2500, 8470]) {
+    wall(x, 2530, 30, 1170, true);
+    wall(x, 4700, 30, 3770, true);
+  }
+  for (let y of [2500, 8470]) wall(2500, y, 6000, 30, true);
+  return {
+    version: "Solo V1.1 October 2026",
+    units: "mm",
+    origin: "lower left, X right, Y up",
+    size: [11000, 11000],
+    floorZ: [0, 600, 900],
+    rampRise: 600,
+    stairRise: 150,
+    stairRisers: 4,
+    wallHeights: { outer: 100, divider: 50, perimeter: 50 },
+    pillars: [
+      { x: 5500, y: 9750, height: 500, base: 0 },
+      { x: 5500, y: 5500, height: 800, base: 900 },
+    ],
+    pillarDiameter: 270,
+    cupDiameter: 180,
+    cupDepth: 100,
+    shapes,
+    spots,
+    sky,
+    fences,
+    objects: {
+      earth: { edge: 350, grams: 600, perTeam: 20 },
+      sky: { edge: 200, grams: 220, shared: 12 },
+      blockMassTolerancePercent: 20,
+      defaultTolerancePercent: 5,
+      mustika:
+        "Mikasa V300W size 5, 650–670 mm circumference, approx. 210 mm diameter",
+    },
+    limits: {
+      setupSeconds: 60,
+      matchSeconds: 180,
+      start: [700, 700, 700],
+      extended: [1400, 1000, 1200],
+      combinedKg: 60,
+      nominalV: 24,
+      peakV: 42,
+      pressureKPa: 600,
+      TR: 3,
+      BR: 2,
+      shippingBox: [1500, 800, 900],
+      grossShippingKg: 180,
+      maxEarthStack: 2,
+    },
+  };
+}
+const field = soloField();
+function fieldSVG() {
+  let out =
+    '<g transform="scale(.001)" pointer-events="none" font-family="system-ui" font-size="155" font-weight="700" text-anchor="middle">';
+  for (let r of field.shapes) {
+    let y = 11000 - r.y - r.h;
+    out +=
+      '<rect x="' +
+      r.x +
+      '" y="' +
+      y +
+      '" width="' +
+      r.w +
+      '" height="' +
+      r.h +
+      '" fill="' +
+      r.color +
+      '" stroke="#324451" stroke-width="9"/>';
+    if (r.label)
+      out +=
+        '<text x="' +
+        (r.x + r.w / 2) +
+        '" y="' +
+        (y + r.h / 2 + 52) +
+        '" fill="' +
+        (["spot", "start", "retry"].includes(r.type) ? "white" : "#223945") +
+        '">' +
+        r.label +
+        "</text>";
+  }
+  for (let p of field.pillars)
+    out +=
+      '<circle cx="5500" cy="' +
+      (11000 - p.y) +
+      '" r="135" fill="#643e00"/><circle cx="5500" cy="' +
+      (11000 - p.y) +
+      '" r="90" fill="#ffdc55"/>';
+  for (let b of field.sky)
+    out +=
+      '<g transform="translate(' +
+      (b.x + 100) +
+      " " +
+      (10900 - b.y) +
+      ") rotate(" +
+      "NESW".indexOf(b.red) * 90 +
+      ')"><rect x="-100" y="-100" width="200" height="100" fill="#df2222"/><rect x="-100" width="200" height="100" fill="#3200ff"/></g>';
+  return (
+    out +
+    '<rect width="11000" height="11000" stroke="#643e00" stroke-width="28" fill="none"/><g font-size="205" fill="#243d43"><text x="5500" y="4950">L2 · +900</text><text x="3250" y="5500">L1 · +600</text><text x="7750" y="5500">L1 · +600</text><text x="5500" y="920">MUSTIKA</text><text x="5500" y="8990">SKY</text></g></g>'
+  );
+}
+function validateSolo(c) {
+  if (c.solo === undefined || c.solo === false) return;
+  if (
+    c.solo !== true ||
+    c.arenaX !== 11 ||
+    c.arenaY !== 11 ||
+    c.image ||
+    !["Red", "Blue"].includes(c.team) ||
+    !["TR", "BR"].includes(c.role) ||
+    !["A", "B", "Retry", "Study"].includes(c.zone) ||
+    ![c.bodyL, c.bodyW, c.bodyH].every(
+      (n) => Number.isFinite(n) && n > 0 && n <= 2,
+    )
+  )
+    throw Error("Invalid Solo preset or chassis dimensions");
+}
+function review(c, series) {
+  if (!c.solo) return [];
+  let problems = new Map();
+  const mark = (key, text, t = 0) => {
+    if (!problems.has(key)) problems.set(key, { text, t });
+  };
+  let start = field.shapes.find(
+    (r) =>
+      r.id ===
+      c.team + " " + { A: "outside", B: "inside", Retry: "retry" }[c.zone],
+  );
+  if (!start)
+    mark("study", "Study route only. Choose a legal start for export.");
+  if (c.role === "BR" && ["A", "B"].includes(c.zone)) {
+    let end = series.at(-1),
+      dx = c.team === "Red" ? end.a : 11 - end.a;
+    if (dx < 1.5 || dx > 2.5 || !(end.b > 8.2 || end.b < 2.8))
+      mark(
+        "approach",
+        "BR ground export is limited to an approach ending in line with the stairs or ramp.",
+      );
+  }
+  if (c.zone === "Retry" && c.role !== "BR")
+    mark("retry", "Only BR may use the L1 retry zone.");
+  if (Math.max(c.bodyL, c.bodyW, c.bodyH) > 0.7)
+    mark("size", "Start envelope exceeds 700 mm.");
+  if (
+    c.length > c.bodyL ||
+    (c.drive === "HOLONOMIC_3" ? c.length : c.width) > c.bodyW
+  )
+    mark("body", "Chassis envelope is smaller than wheel geometry.");
+  let A = c.bodyL * 500,
+    B = c.bodyW * 500;
+  const zones = [
+    [0, 650, 5500],
+    [650, 1850, 6100],
+    [1850, 2530, 5500],
+    [2530, 3280, 6000],
+    [3280, 4000, 5500],
+    [4000, 7000, 7000],
+    [7000, 7720, 5500],
+    [7720, 8470, 6000],
+    [8470, 9250, 5500],
+    [9250, 10250, 6000],
+    [10250, 11000, 5500],
+  ];
+  for (let q of series) {
+    let C = Math.cos(q.h),
+      S = Math.sin(q.h),
+      u = Math.abs(C),
+      v = Math.abs(S),
+      X = A * u + B * v,
+      Y = B * u + A * v;
+    for (let [x, y] of [
+      [q.a * 1000, q.b * 1000],
+      [q.x * 1000, q.y * 1000],
+    ]) {
+      function hit(l, b, w, h) {
+        let dx = l + w / 2 - x,
+          dy = b + h / 2 - y;
+        return (
+          Math.abs(dx) < X + w / 2 - 1e-6 &&
+          Math.abs(dy) < Y + h / 2 - 1e-6 &&
+          Math.abs(dx * C + dy * S) < A + (u * w) / 2 + (v * h) / 2 - 1e-6 &&
+          Math.abs(dy * C - dx * S) < B + (v * w) / 2 + (u * h) / 2 - 1e-6
+        );
+      }
+      if (
+        q.time === 0 &&
+        start &&
+        (x - X < start.x - 1e-6 ||
+          x + X > start.x + 700.000001 ||
+          y - Y < start.y - 1e-6 ||
+          y + Y > start.y + 700.000001)
+      )
+        mark("start", "Full footprint must fit the selected start.");
+      if (
+        x - X < -1e-6 ||
+        x + X > 11000.000001 ||
+        y - Y < -1e-6 ||
+        y + Y > 11000.000001
+      )
+        mark("outer", "Footprint leaves the field.", q.time);
+      for (let [lo, hi, bound] of zones)
+        if (hit(c.team === "Red" ? bound : 0, lo, 11000 - bound, hi - lo))
+          mark("side", "Opponent territory outside shared area.", q.time);
+      if (field.sky.some((b) => hit(b.x, b.y, 200, 200)))
+        mark("grid", "Initial Sky Block footprint overlaps the robot.", q.time);
+      if (
+        field.spots.some((b, i) => c.match.layers[i] && hit(b.x, b.y, 500, 500))
+      )
+        mark("tower", "Occupied building spot in the practice score.", q.time);
+      if (field.fences.some((f) => hit(f[0], f[1], f[2], f[3])))
+        mark("wall", "Barrier or divider contact.", q.time);
+      if (c.role === "TR" && hit(2500, 2500, 6000, 6000))
+        mark("TR", "TR cannot enter L1 beyond transfer or L2.", q.time);
+      if (
+        c.zone === "Retry" &&
+        (x - X < 2500 || x + X > 8500 || y - Y < 2500 || y + Y > 8500) &&
+        (x - X < 1500 || x + X > 9500 || y - Y < 3700 || y + Y > 4700)
+      )
+        mark("retryfloor", "Retry path leaves L1.", q.time);
+      for (let l of [1500, 8500]) {
+        if (hit(l, 2800, 1000, 900))
+          mark("stairs", "Stairs require a separate climbing routine.", q.time);
+        if (
+          hit(l, 4700, 1000, 3500) ||
+          ((c.zone === "A" || c.zone === "B") && hit(l, 3700, 1000, 1000))
+        )
+          mark(
+            "ramp",
+            "Elevation transition requires a calibrated ramp or climb routine.",
+            q.time,
+          );
+      }
+      if (hit(4000, 4000, 3000, 3000))
+        mark("L2", "L2 requires a separate 300 mm ascent. Plan only.", q.time);
+      for (let p of field.pillars) {
+        let dx = x - p.x,
+          dy = y - p.y;
+        if (
+          Math.hypot(
+            Math.max(0, Math.abs(dx * C + dy * S) - A),
+            Math.max(0, Math.abs(dy * C - dx * S) - B),
+          ) <= 135
+        )
+          mark("pillar", "Pillar collision.", q.time);
+      }
+    }
+  }
+  return [...problems.values()];
+}
+// Offline ledger. A neutral face retains last Sky credit, but is not a visible color.
+function newMatch() {
+  return {
+    layers: field.spots.map(() => ""),
+    transfers: {},
+    mandate: { R: false, B: false },
+    mustika: "",
+  };
+}
+function tally(m) {
+  let blank = () => ({
+    points: 0,
+    towers: 0,
+    shared: 0,
+    visible: 0,
+    L1: 0,
+    L2: 0,
+    mandate: false,
+  });
+  let t = { R: blank(), B: blank() };
+  for (let id of Object.keys(m.transfers)) {
+    if (
+      !/^(R|B)([1-9]|1[0-9]|20)$|^S([1-9]|1[0-2])$/.test(id) ||
+      !["R", "B"].includes(m.transfers[id]) ||
+      (!id.startsWith("S") && m.transfers[id] !== id[0])
+    )
+      throw Error("Invalid transfer ID");
+    t[m.transfers[id]].points += 5;
+  }
+  m.layers.forEach((row, i) => {
+    let spot = field.spots[i];
+    if (
+      !spot ||
+      typeof row !== "string" ||
+      !/^([RB]{0,2}|[RB]{2}[RBrb])$/.test(row)
+    )
+      throw Error("Invalid tower sequence");
+    for (let j = 0; j < row.length; j++) {
+      let team = row[j].toUpperCase();
+      if (spot.owner !== "Shared" && team !== spot.owner[0])
+        throw Error("Exclusive spot");
+      let s = t[team];
+      s.points += [10, 20, 40][j] * spot.level;
+      s["L" + spot.level]++;
+      if (j === 2 && team === row[j]) {
+        s.visible++;
+        s.towers++;
+        if (spot.owner === "Shared") s.shared++;
+      }
+    }
+  });
+  for (let team of ["R", "B"]) {
+    let s = t[team];
+    s.mandate = m.mandate[team] || (s.towers >= 2 && s.shared >= 1);
+    if (m.mustika === team) {
+      if (!m.mandate[team]) throw Error("Mandate required");
+      s.points += 250;
+    }
+  }
+  let priority = [
+    t.R.points - t.B.points,
+    m.mustika === "R" ? 1 : m.mustika === "B" ? -1 : 0,
+    t.R.visible - t.B.visible,
+    t.R.L2 - t.B.L2,
+    t.R.L1 - t.B.L1,
+  ];
+  let lead = priority.find((x) => x !== 0) || 0;
+  return {
+    ...t,
+    result:
+      lead > 0 ? "Red leads" : lead < 0 ? "Blue leads" : "Tie · judges decide",
+  };
+}
+function checkMatch(m) {
+  if (
+    !m ||
+    !Array.isArray(m.layers) ||
+    m.layers.length !== 10 ||
+    typeof m.transfers !== "object" ||
+    !m.transfers ||
+    Array.isArray(m.transfers) ||
+    !["", "R", "B"].includes(m.mustika) ||
+    typeof m.mandate?.R !== "boolean" ||
+    typeof m.mandate?.B !== "boolean"
+  )
+    throw Error("Invalid match data");
+  tally(m);
+}
+
+const demo = {
+  ...defaults,
+  match: newMatch(),
+  solo: true,
+  team: "Red",
+  role: "TR",
+  zone: "B",
+  bodyL: 0.55,
+  bodyW: 0.5,
+  bodyH: 0.6,
+  drive: "MECANUM",
+  length: 0.32,
+  width: 0.32,
+  diameter: 0.1,
+  ppr: 600,
+  ratio: 1,
+  rpm: 120,
+  mode: 1,
+  invert: 0,
+  reverse: 0,
+  arenaX: 11,
+  arenaY: 11,
+  speed: 0.3,
+  accel: 0.45,
+  brake: 0.5,
+  lag: 0.12,
+  slip: 0.04,
+  noise: 0.005,
+  hz: 100,
+  position: 2,
+  heading: 3,
+  wheel: 0.018,
+  integral: 0.003,
+  points: [
+    [1.15, 0.35],
+    [1.15, 1.2],
+    [2.15, 1.4],
+    [2.95, 1.4],
+    [3.55, 1.4],
+    [4.1, 1.25],
+    [4.52, 1.25],
+  ],
+  ends: [3, 6],
+  angles: [90, 0, 0],
+  image: "",
+};
+const fields = {
+  ...bounds,
+  length: [0.05, 2],
+  width: [0.05, 2],
+  diameter: [0.01, 0.6],
+  ppr: [1, 10000],
+  ratio: [0.01, 500],
+  rpm: [1, 5000],
+  mode: [1, 2],
+  invert: [0, 15],
+  reverse: [0, 15],
+  arenaX: [0.2, 50],
+  arenaY: [0.2, 50],
+  speed: [0.02, 2],
+  accel: [0.05, 5],
+  brake: [0.05, 5],
+  lag: [0.01, 1],
+  slip: [0, 0.9],
+  noise: [0, 0.2],
+  hz: [10, 200],
+  position: [0.01, 10],
+  heading: [0.01, 12],
+  wheel: [0, 1],
+  integral: [0, 1],
+};
+function validate(c) {
+  for (let k of ["imuHigh", "pods", "feedback", "podP", "podS", "podMask"])
+    if (!Number.isInteger(c[k])) throw Error(k + " requires a whole number");
+  if (!c.pods && !c.feedback)
+    throw Error("Select at least one localization source");
+  validateSolo(c);
+  if (c.solo) checkMatch(c.match);
+  if (!["HOLONOMIC_3", "X_DRIVE", "MECANUM"].includes(c.drive))
+    throw Error("Unknown drive");
+  for (let k of Object.keys(fields)) {
+    let [a, b] = fields[k];
+    if (
+      !(Number.isFinite(c[k]) && c[k] >= a && c[k] <= b) ||
+      (["mode", "invert", "reverse", "ppr", "hz", "cap"].includes(k) &&
+        !Number.isInteger(c[k]))
+    )
+      throw Error(k + " must be within " + a + " – " + b);
+  }
+  if (
+    !Array.isArray(c.ends) ||
+    !c.ends.length ||
+    c.ends.length > 5 ||
+    !Array.isArray(c.points) ||
+    !Array.isArray(c.angles) ||
+    c.angles.length !== c.ends.length + 1 ||
+    !c.angles.every((x) => Number.isFinite(x) && Math.abs(x) <= 360) ||
+    c.points.length !== c.ends.at(-1) + 1 ||
+    !c.ends.every(
+      (e, i) =>
+        Number.isInteger(e) && [1, 2, 3].includes(e - (c.ends[i - 1] || 0)),
+    )
+  )
+    throw Error("Invalid segments");
+  for (let p of c.points)
+    if (
+      !Array.isArray(p) ||
+      p.length !== 2 ||
+      !p.every(Number.isFinite) ||
+      p[0] < 0 ||
+      p[0] > c.arenaX ||
+      p[1] < 0 ||
+      p[1] > c.arenaY
+    )
+      throw Error("Keep points inside the arena");
+  if (
+    typeof c.image !== "string" ||
+    (c.image &&
+      !/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(c.image))
+  )
+    throw Error("Invalid arena image");
+}
+function bez(points, t) {
+  let a = points;
+  while (a.length > 1)
+    a = a
+      .slice(1)
+      .map(([x, y], i) => [
+        a[i][0] * (1 - t) + x * t,
+        a[i][1] * (1 - t) + y * t,
+      ]);
+  return a[0];
+}
+function sample(c) {
+  let arr = [],
+    d = 0,
+    ts = 0,
+    x = c.points[0][0],
+    y = c.points[0][1],
+    u = 0,
+    v = 0;
+  c.ends.forEach((e, i) => {
+    let pts = c.points.slice(c.ends[i - 1] || 0, e + 1),
+      len = [0],
+      curve = [];
+    for (let j = 0; j <= 100; j++) {
+      let p = bez(pts, j / 100);
+      if (j)
+        len.push(
+          len[j - 1] +
+            Math.hypot(p[0] - curve[j - 1][0], p[1] - curve[j - 1][1]),
+        );
+      curve.push(p);
+    }
+    for (let j of [1, pts.length - 1])
+      if (
+        Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]) <
+        0.00001
+      )
+        throw Error("Move the handle away from its anchor");
+    let L = len[100];
+    if (L < 0.001) throw Error("Segment too short");
+    let peak = Math.min(
+        c.speed,
+        Math.sqrt((2 * L) / (1 / c.accel + 1 / c.brake)),
+      ),
+      ta = peak / c.accel,
+      tb = peak / c.brake,
+      tc = Math.max(0, L / peak - (ta + tb) / 2),
+      T = ta + tb + tc;
+    if (T > 20)
+      throw Error(
+        "Segment " +
+          (i + 1) +
+          " exceeds the 20 s profile. Split or shorten it.",
+      );
+    let steps = Math.ceil(T * c.hz),
+      dt = T / steps,
+      k = 1;
+    for (let j = i ? 1 : 0; j <= steps; j++) {
+      let t = j * dt,
+        s =
+          t < ta
+            ? 0.5 * c.accel * t * t
+            : t < ta + tc
+              ? peak * (t - ta / 2)
+              : L - 0.5 * c.brake * (T - t) ** 2;
+      while (k < 100 && len[k] < s) k++;
+      let z =
+        (k - 1 + (s - len[k - 1]) / Math.max(1e-10, len[k] - len[k - 1])) / 100;
+      let [a, b] = bez(pts, z),
+        h =
+          ((c.angles[i] +
+            (((c.angles[i + 1] - c.angles[i] + 900) % 360) - 180) * z) *
+            Math.PI) /
+          180;
+      let prev = arr.at(-1),
+        dx = prev ? (a - prev.a) / dt : 0,
+        dy = prev ? (b - prev.b) / dt : 0;
+      let ch = Math.cos(h),
+        sh = Math.sin(h),
+        ex = (a - x) * ch + (b - y) * sh,
+        ey = (b - y) * ch - (a - x) * sh;
+      let vx = dx + ex * c.position * ch - ey * c.lateralKp * sh,
+        vy = dy + ex * c.position * sh + ey * c.lateralKp * ch,
+        f = vx * Math.cos(h) + vy * Math.sin(h),
+        l = vy * Math.cos(h) - vx * Math.sin(h);
+      let w = prev
+        ? Math.atan2(Math.sin(h - prev.h), Math.cos(h - prev.h)) / dt
+        : 0;
+      let wheels =
+        c.drive === "HOLONOMIC_3"
+          ? [0, 1, 2].map(
+              (j) =>
+                l * Math.cos((j * 2 * Math.PI) / 3) -
+                f * Math.sin((j * 2 * Math.PI) / 3) +
+                (w * c.length) / 2,
+            )
+          : [-1, 1, 1, -1].map(
+              (q, j) =>
+                (f +
+                  q * l +
+                  ((j % 2 ? 1 : -1) * w * (c.length + c.width)) / 2) *
+                (c.drive === "MECANUM" ? 1 : Math.SQRT1_2),
+            );
+      let scale = Math.max(
+          1,
+          Math.hypot(f / c.forwardSpeed, l / c.leftSpeed),
+          Math.abs(w) / c.turn,
+          ...wheels.map(
+            (r, i) =>
+              (Math.abs(r) * 60) /
+              (Math.PI * c.diameter * c.rpm * c["trim" + (i + 1)]),
+          ),
+        ),
+        gain = 1 - Math.exp(-dt / c.lag);
+      u += gain * ((vx * (1 - c.slip)) / scale - u);
+      v += gain * ((vy * (1 - c.slip)) / scale - v);
+      x += u * dt;
+      y += v * dt;
+      arr.push({
+        a,
+        b,
+        h,
+        x,
+        y,
+        time: ts + t,
+        d: d + s,
+        speed: Math.hypot(dx, dy),
+        actual: Math.max(0, Math.hypot(u, v) + c.noise * Math.sin(j * 17)),
+        segment: i,
+      });
+    }
+    ts += T;
+    d += L;
+  });
+  return arr;
+}
+function generate(c, bench = false) {
+  validate(c);
+  let risks = review(c, sample(c));
+  if (risks.length && !bench) throw Error(risks[0].text);
+  let lines = [
+    "#include <RoboPath.h>",
+    "#include <communication/Link.h>",
+    "RoboRobot robot;",
+    "rp::Link radio;",
+    "PathChain route;",
+    "void setup(){",
+    " Serial.begin(115200); Serial2.begin(115200);",
+    " RobotConfig c;",
+    " c.setDriveType(" +
+      [c.drive, c.length, c.width, c.diameter].join(", ") +
+      ");",
+  ];
+  for (let k of ["speed", "accel", "brake", "turn", "alpha", "cap"])
+    lines.push(" c." + k + " = " + c[k] + ";");
+  lines.push(
+    " rp::Calibration profile;",
+    ...calNames.map((k) => " profile." + k + "=" + c[k] + ";"),
+    " const float trim[4]={" +
+      [1, 2, 3, 4].map((i) => c["trim" + i]).join(",") +
+      "};",
+    " for(int i=0;i<c.n;i++){",
+    "  auto &w=c.w[i];",
+    "  w.ppr=" +
+      c.ppr +
+      "; w.mode=" +
+      c.mode +
+      "; w.ratio=" +
+      c.ratio +
+      "; w.maxRPM=" +
+      c.rpm +
+      "*trim[i];",
+    "  w.inverted=(" + c.invert + ">>i)&1; w.reverse=(" + c.reverse + ">>i)&1;",
+    " }",
+    " if(!robot.begin(c,profile)||!robot.useStopPin(34))return;",
+  );
+  for (let k of ["position", "heading", "wheel", "integral"])
+    lines.push(" robot.tuning." + k + "=" + c[k] + ";");
+  lines.push(
+    " robot.setPoseCm(" +
+      [
+        ...c.points[0].map((x) => Number((x * 100).toFixed(5))),
+        c.angles[0],
+      ].join(",") +
+      ");",
+    " Path p; p.speed=c.speed; p.accel=c.accel; p.brake=c.brake;",
+  );
+  c.ends.forEach((e, i) => {
+    let pts = c.points.slice(c.ends[i - 1] || 0, e + 1);
+    lines.push(
+      " p." +
+        (pts.length === 2 ? "addLine" : "addBezier") +
+        "(" +
+        pts.map((p) => "Point(" + p.join(",") + ")").join(",") +
+        ");",
+      " p.setLinearHeading(" +
+        c.angles[i] +
+        "*rp::deg," +
+        c.angles[i + 1] +
+        "*rp::deg);",
+      " if(!route.add(p)){robot.emergencyStop();return;}",
+    );
+  });
+  const sensor = c.pods
+    ? [
+        c.feedback
+          ? "#include <localization/MegaPods.h>"
+          : "#include <RoboPath.h>",
+        "rp::Tracking pods; rp::MPU6050 imu;",
+      ]
+    : [];
+  if (c.pods) {
+    lines.splice(
+      lines.indexOf(
+        " if(!robot.begin(c,profile)||!robot.useStopPin(34))return;",
+      ),
+      1,
+      " pods.parallel.ppr=" +
+        c.podP +
+        "; pods.perpendicular.ppr=" +
+        c.podS +
+        ";",
+      " pods.parallel.radius=" +
+        c.podD +
+        "/2000.0f; pods.perpendicular.radius=" +
+        c.sideD +
+        "/2000.0f;",
+      " pods.parallel.reverse=" +
+        Boolean(c.podMask & 1) +
+        "; pods.perpendicular.reverse=" +
+        Boolean(c.podMask & 2) +
+        ";",
+      " pods.headingSign=" +
+        (c.podMask & 4 ? -1 : 1) +
+        "; pods.parallelY=" +
+        c.parallelY +
+        "/1000.0f; pods.lateralX=" +
+        c.lateralX +
+        "/1000.0f;",
+      " imu.address=" +
+        (c.imuHigh ? "0x69" : "0x68") +
+        "; imu.bias=" +
+        c.bias +
+        "*rp::deg;",
+      " if(!imu.begin()||!pods.begin(imu)){robot.emergencyStop();" +
+        (bench ? "bench.begin(" + fingerprint(c) + ");" : "") +
+        "return;}",
+      " if(!robot.begin(c,profile,&pods," +
+        Boolean(c.feedback) +
+        ")||!robot.useStopPin(34))return;",
+      c.feedback
+        ? " rp::megaPods().begin(robot);"
+        : " // Parallel A/B: D2/D26. Lateral A/B: D3/D27. Rising edge.",
+    );
+  }
+  if (bench) {
+    let body = lines.slice(lines.indexOf(" RobotConfig c;"));
+    if (risks.length)
+      body = body.slice(
+        0,
+        body.indexOf(
+          " Path p; p.speed=c.speed; p.accel=c.accel; p.brake=c.brake;",
+        ),
+      );
+    return (
+      [
+        "// Practice only. Isolate motor power before setup. D30 hold, D34 stop feedback.",
+        "#include <Bench.h>",
+        ...sensor,
+        "RoboRobot robot; rp::Bench bench; PathChain route;",
+        "void setup(){",
+      ]
+        .concat(body, [
+          " bench.begin(" + fingerprint(c) + ");",
+          "}",
+          "void loop(){bench.update(robot,route,Pose(" +
+            c.points[0].join(",") +
+            "," +
+            c.angles[0] +
+            "*rp::deg));}",
+        ])
+        .join("\n") + "\n"
+    );
+  }
+  if (c.solo) {
+    let head = [
+      "// Solo 2027 V1.1 | " +
+        c.team +
+        " " +
+        c.role +
+        " | drive-only bench candidate",
+      "// D30 local start, D31 freeze (open), D32 resume. D34 hardwired stop feedback.",
+      "// Arrange separate physical power cutoff. Validate on stand. No remote stop.",
+      "#include <Solo2027.h>",
+      ...sensor,
+      "RoboRobot robot;",
+      "rp::SoloInputs gate;",
+      "PathChain route;",
+      "void setup(){",
+      " gate.begin();",
+    ];
+    let budget = c.zone === "Retry" ? 0 : 180000;
+    return (
+      head
+        .concat(lines.slice(lines.indexOf(" RobotConfig c;")), [
+          "}",
+          "// A retry export defaults to zero. Enter only verified remaining milliseconds.",
+          "void loop(){gate.update(robot,route," + budget + "UL);}",
+        ])
+        .join("\n") + "\n"
+    );
+  }
+  lines.unshift(...sensor);
+  return (
+    lines
+      .concat([
+        "}",
+        "void loop(){",
+        " robot.update(); radio.update(Serial2,robot,millis());",
+        " int key=Serial.read();",
+        " if(key==33)robot.emergencyStop();",
+        " if(key==65 && robot.arm())robot.followPath(route);",
+        "}",
+      ])
+      .join("\n") + "\n"
+  );
+}
+function crc(bytes) {
+  let c = 65535;
+  for (let b of bytes) {
+    c ^= b << 8;
+    for (let j = 0; j < 8; j++)
+      c = ((c << 1) ^ (c & 32768 ? 0x1021 : 0)) & 65535;
+  }
+  return c;
+}
+function frame(id, seq, payload = new Uint8Array(0)) {
+  let b = [id, seq, payload.length, ...payload],
+    v = crc(b);
+  return new Uint8Array([165, ...b, v & 255, v >> 8]);
+}
+
+const rulePages = [
+  [
+    "Rule 11.19 \u00b7 Start",
+    "11.19 \u00b7 A team member operates the BR start switch at the signal or after a retry is acknowledged. The robot then operates independently."
+  ],
+  [
+    "Workflow",
+    "1. Open the standalone Studio file. Solo opens a Red TR route from the inside ground start toward the Sky grid, stopping short. It does not acquire an object. Team selection mirrors the route and heading. A and B are local labels for outside and inside zones. Assign the other robot a different start. Selecting BR loads a stairs approach. Retry loads a separate L1 example. Undo reverts a selection. Study allows inspection without export.\n2. Measure actual wheel geometry and enter it under Robot in metres. Use Solo for the full starting envelope, including protrusions. Defaults are illustrative. The footprint is centered on the tracked pose and remains rectangular and fixed throughout the route. Path coordinates use metres internally and mm in the numerical editor. Set heading in degrees from +X, positive CCW.\n3. Paths supports five connected segments. Keep each estimated segment below 20 seconds. The trace compares nominal and simulated positions. Speed, braking, heading lag and slip require validation. To plan on a surveyed image, switch to Custom bench field. Custom mode disables competition checks and retains the older serial examples. Never use those controls in a match.\n4. Check each flag before exporting. A green line indicates no conflict found at sampled poses. It does not prove a safe or legal trajectory. The simulator checks oriented rectangles at both planned and modeled positions with planned heading. It checks field edges, dividers, opponent territory, initial Sky footprints, occupied building spots entered in Score, pillars, starts and selected level transitions. No continuous collision proof, robot-to-robot prediction, payload sweep, actual Earth layout or changing mechanism projection. The conservative export policy blocks stairs, ramps and L2 until hardware-specific transitions are available. These are software restrictions. The rules allow some of these maneuvers.\n5. Review the generated sketch with power isolated. Use the matching 0.3.0 library. Do not mix branch-specific pin assignments. The generated code is a drive-only demonstration. It uses no serial commands, radio stack or TR\u2013BR link. The old ESP32 bridge and all legacy examples are bench tools.\n6. Score is an offline practice ledger. Select correct layers bottom up and record valid transfers by physical ID once. Editing earlier entries is a manual correction. Use Undo to reverse mistaken entries, especially if they unlocked the permanent mandate. Lowercase Sky retains its previous credit after a neutral flip. Visible-color tie count excludes it. The ledger trusts operator observations of releases, validity, contact, timing and stable first enshrinement. It cannot adjudicate violations. Save JSON to preserve the ledger, route and settings."
+  ],
+  [
+    "Drawing register",
+    "Origin at the lower left of Appendix Fig. 3.1, +X right, +Y up. All coordinates here are nominal mm. A rectangle uses its lower-left corner. Reflect a red rectangle with xBlue = 11000 \u2212 xRed \u2212 width. Rulebook \u00a714 supplies the surface colors. Spot IDs are Studio labels.\n\n| Drawing | Geometry |\n|---|---|\n|3.1\u20133.2|11000 square. Ground starts x=0 and 800, y=0, side 700. Storage x=0, y=10000, size 2000 by 1000.|\n|3.2 and Rulebook Fig. 4|Sky shared area (4900,650), side 1200. Twelve 200 cells on a 5\u00d75 pattern with the center empty. Mustika shared (5000,9250), side 1000.|\n|3.3, 3.6\u20133.8|Red transition x=1500\u20132500. Three 300 runs from y=2800 and four 150 rises reach transfer y=3700\u20134700. Ramp horizontal run 3500 from y=4700 to 8200. L1 height 600.|\n|3.3, 3.9\u20133.10|L1 outer (2500,2500), side 6000 with 30 perimeter barrier inside. Floor side 5940. Passages at transfer. Retry (3300,7770), side 700. Two shared areas x=5000\u20136000, y=2530\u20133280 and 7720\u20138470.|\n|3.3\u20133.4|Six 500 L1 spots at combinations of x=2530,5250,7970 and y=2530,7970. L2 (4000,4000), side 3000, height 900. Four shared corner spots at x,y=4000 or 6500. L2 has no stairs.|\n|3.5|Pillar centers (5500,9750) and (5500,5500). Diameter 270, heights above their surfaces 500 and 800. Top elevations 500 and 1700. Receptacles \u00d8180 by 100 deep.|"
+  ],
+  [
+    "Referee and hardware checklist",
+    "- \u00a7\u00a73\u20134. Setup 60 s, play 180 s. No early finish. TR is manual or automatic. BR is autonomous. Ground contact by BR is limited to ascent or retry. TR stays on ground or in transfer, including all projections. TR cannot place on transfer while touching ground. Lift and carry. Limits TR three blocks and BR two. Never mix blocks and Mustika. Direct support by BR before release is mandatory for Mustika. BR must be on L2 to place an L2 Sky.\n- \u00a7\u00a75\u20137. Wait for retry acknowledgement. TR returns to ground start. BR may retry at L1 only after prior full L1 entry. Held blocks may remain, carried Mustika is removed. Earth failure is distinct from forced retry. Do not push objects, interfere, displace towers or move a lifted Sky to another tower. Referees resolve restoration.\n- \u00a7\u00a78\u20139. Each valid transfer earns 5 once. L1 layers earn 10, 20 and 40, L2 doubles them. Earth points remain with the placing team. Sky points follow valid face changes. Two concurrent complete towers including a shared one unlock permanent mandate. Only the first valid stable Mustika awards 250. Stop at the buzzer. Exclude held objects from final placement credit. Tie order is mission, visible Sky, L2 blocks, L1 blocks, judges.\n- \u00a7\u00a711\u201312. Start envelope 700 cube, extended 1400 \u00d7 1000 \u00d7 1200. Both robots combined \u226460 kg including batteries, match controllers and cables. Check setup-only exclusions. Battery nominal total \u226424 V, actual circuit maximum \u226442 V, pressure \u2264600 kPa. Read prohibited sources and laser restrictions in full. No TR\u2013BR communication. BR external inputs are limited to authorized start and referee-controlled Freeze/Resume. Each robot needs its own accessible red hardwired STOP. Remote emergency stop is prohibited.\n- \u00a713 and Appendix \u00a72. Allow for \u00b15% field and object tolerances unless overridden. Earth and Sky mass tolerances are \u00b120%. Survey the actual build and recheck all clearances. No tolerance is added to robot limits."
+  ],
+  [
+    "SoloInputs and Mega wiring",
+    "Use default Mega pins in WIRING.md. Reserve D30 for a local momentary start to ground, D31 for freeze feedback (open/high requests freeze), D32 for a separate resume pulse to ground and D34 for NC feedback from the independent hardwired STOP. Inputs are pull-ups. Use verified isolated or logic-compatible interfaces. Keep motor power physically disconnected during commissioning. The generated sketch accepts a new start press after release. Boot with start held cannot launch. Freeze zeros drive commands. Closing D31 alone cannot resume. Release D32 and apply a fresh pulse only with referee authorization. The physical cutoff must remove hazardous energy independently of firmware. D34 is feedback only.\n\nThe inputs do not implement the mandatory remote receiver. BR needs a tested permitted receiver for Freeze/Resume and a hardware design that pauses all actuators, including every mechanism. D31 alone cannot provide this guarantee. The route timer starts on accepted start and includes freezes. It is a backup only. A late start needs a reduced time budget. Match end remains the actual buzzer. Retry sketch defaults to zero time and will not arm. A proper retry design must preserve elapsed match time and validate restart eligibility. No physical device was tested."
+  ]
+];
+
+function matchPanel(panel, c, change) {
+  const m = c.match,
+    s = tally(m);
+  panel.innerHTML =
+    '<h2>Practice score</h2><div class="scores"><b>Red ' +
+    s.R.points +
+    "</b><b>Blue " +
+    s.B.points +
+    "</b></div><p>" +
+    s.result +
+    " · §8–9</p><p>Set valid layers from base to top. Lowercase means neutral after a valid flip, keeping the last color’s points. Omit objects held at the buzzer.</p>";
+  for (let [i, spot] of field.spots.entries()) {
+    let row = m.layers[i],
+      options = spot.owner === "Shared" ? ["R", "B"] : [spot.owner[0]];
+    let line = document.createElement("div");
+    line.className = "layers";
+    line.innerHTML = "<b>" + spot.id + "</b>";
+    panel.append(line);
+    for (let j = 0; j < 3; j++) {
+      let sel = document.createElement("select");
+      sel.title = spot.id + " " + ["Earth base", "Earth middle", "Sky"][j];
+      sel.add(new Option(["Base", "Mid", "Sky"][j], ""));
+      for (let k of options) {
+        sel.add(new Option(k === "R" ? "Red" : "Blue", k));
+        if (j === 2) sel.add(new Option(k.toLowerCase(), k.toLowerCase()));
+      }
+      sel.value = row[j] || "";
+      sel.disabled = j > row.length;
+      sel.onchange = () =>
+        change(() => {
+          m.layers[i] =
+            row.slice(0, j) + sel.value + (sel.value ? row.slice(j + 1) : "");
+          let a = tally(m);
+          for (let team of ["R", "B"]) m.mandate[team] = a[team].mandate;
+        });
+      line.append(sel);
+    }
+  }
+  let el = document.createElement("div");
+  panel.append(el);
+  el.innerHTML =
+    "<p>R/B are exclusive. S is shared L1. T is shared L2. Two simultaneous towers with ≥1 shared unlock the mandate permanently.</p><b>Mandate · Red " +
+    (s.R.mandate ? "✓" : "—") +
+    " / Blue " +
+    (s.B.mandate ? "✓" : "—") +
+    '</b><label>First stable Mustika<select id="mission"><option value="">None</option><option value="R">Red</option><option value="B">Blue</option></select></label><h3>Transfers · 5 each</h3><p>Record each valid release once. R1–20 and B1–20 are Earth IDs. S1–12 are shared Sky IDs.</p><div class="buttons"><select id="piece"></select><button id="redPass">Red</button><button id="bluePass">Blue</button></div><p id="passed"></p><button id="clearMatch">Reset score</button>';
+  let mission = el.querySelector("select");
+  mission.value = m.mustika;
+  mission.options[1].disabled = !m.mandate.R;
+  mission.options[2].disabled = !m.mandate.B;
+  mission.onchange = () => change(() => (m.mustika = mission.value));
+  let pick = /** @type {HTMLSelectElement} */ (el.querySelector("#piece"));
+  for (let k of ["R", "B", "S"])
+    for (let i = 1; i <= (k === "S" ? 12 : 20); i++)
+      pick.add(new Option(k + i, k + i));
+  for (let [id, k] of [
+    ["redPass", "R"],
+    ["bluePass", "B"],
+  ])
+    $(id).onclick = () =>
+      change(() => {
+        let name = pick.value;
+        if (m.transfers[name])
+          throw Error("Already counted. Use Undo to correct.");
+        if (!name.startsWith("S") && name[0] !== k)
+          throw Error("Select your own Earth block or a shared Sky block.");
+        m.transfers[name] = k;
+      });
+  el.querySelector("#passed").textContent = Object.entries(m.transfers)
+    .map(([id, k]) => id + "→" + k)
+    .join(" · ");
+  $("clearMatch").onclick = () => change(() => (c.match = newMatch()));
+}
+function seasonPanel(p, c, change) {
+  p.innerHTML =
+    "<h2>Solo · V1.1</h2><p>11 m square · X right, Y up. A is the outer start, B the inner start. Each robot uses a different zone.</p>";
+  for (let [k, title, values] of [
+    ["team", "Team", ["Red", "Blue"]],
+    ["role", "Robot", ["TR", "BR"]],
+    ["zone", "Start", ["A", "B", "Retry", "Study"]],
+  ]) {
+    if (typeof k !== "string" || typeof title !== "string") continue;
+    let label = document.createElement("label"),
+      sel = document.createElement("select");
+    label.textContent = title;
+    sel.id = k;
+    for (let v of values) sel.add(new Option(v, v));
+    sel.value = c[k];
+    sel.onchange = () =>
+      change(() => {
+        if (k === "team") {
+          c.points = c.points.map(([x, y]) => [11 - x, y]);
+          c.angles = c.angles.map((h) => ((180 - h + 540) % 360) - 180);
+        }
+        c[k] = sel.value;
+        if (k === "role" && c.role === "BR" && ["A", "B"].includes(c.zone)) {
+          let x = c.team === "Red" ? 2 : 9;
+          c.points = [c.points[0], [c.points[0][0], 1.3], [x, 1.4], [x, 2.32]];
+          c.ends = [3];
+          c.angles = [90, 90];
+        }
+        if (k === "zone" && c.zone !== "Study") {
+          let retry = c.zone === "Retry",
+            x = retry ? 3.65 : c.zone === "A" ? 0.35 : 1.15;
+          c.points[0] = [c.team === "Red" ? x : 11 - x, retry ? 8.12 : 0.35];
+          if (retry) {
+            c.points = [
+              c.points[0],
+              [c.points[0][0], 6.9],
+              [c.team === "Red" ? 3.25 : 7.75, 5.1],
+            ];
+            c.ends = [2];
+            c.angles = [-90, -90];
+          } else if (c.points[1][1] > 5) {
+            c.points = [c.points[0], [c.points[0][0], 1.4]];
+            c.ends = [1];
+            c.angles = [90, 90];
+          }
+        }
+      });
+    label.append(sel);
+    p.append(label);
+  }
+  let info = document.createElement("div");
+  p.append(info);
+  info.innerHTML =
+    "<p>" +
+    (c.role === "TR"
+      ? "Transporter · Ground and transfer only. Carry up to three blocks."
+      : "Builder · Automatic only. Ground contact for ascent or retry only. Carry up to two blocks. L1 retry requires prior full entry.") +
+    "</p><h3>Starting envelope · m</h3><p>Include sensors and mechanisms. Separate from wheel geometry. Selecting BR or Retry loads an example route. Undo restores your edits. Study allows free placement without export.</p>";
+  for (let [k, title] of [
+    ["bodyL", "Length"],
+    ["bodyW", "Width"],
+    ["bodyH", "Height"],
+  ]) {
+    let row = document.createElement("label"),
+      n = document.createElement("input");
+    n.type = "number";
+    n.step = ".01";
+    n.value = c[k];
+    n.onchange = () => change(() => (c[k] = +n.value));
+    row.textContent = title;
+    row.append(n);
+    info.append(row);
+  }
+  let details = document.createElement("div");
+  info.append(details);
+  details.innerHTML =
+    "<p>Start ≤700 mm per side. Extended ≤1400 × 1000 × 1200 mm. Combined ≤60 kg. Match 180 s after 60 s setup.</p><p>Earth · 350 mm, 600 g, 20/team. Sky · 200 mm, 220 g, 12 shared. Block mass ±20%, nominal dimensions ±5%. Mustika · V300W, direct handover alone after mandate.</p><p>Setup and planning only. Verify every climb, moving object, full extension and referee decision independently.</p>";
+}
+function rulesPanel(p) {
+  p.innerHTML =
+    '<h2>V1.1 reference</h2><input type="search" id="lookup" placeholder="Rule number or keyword"><select id="rulePage"></select><p>Project summaries or your locally indexed PDFs. Check the original drawings and tables. The clean rulebook takes priority.</p><article id="rulesText"></article>';
+  const lookup = $("lookup"),
+    list = $("rulePage"),
+    body = $("rulesText");
+  let paint = () => {
+    let page = rulePages[Number(list.value)],
+      term = lookup.value.trim().toLowerCase();
+    body.replaceChildren();
+    if (!list.options.length) {
+      body.textContent = "No matching page";
+      return;
+    }
+    let lines = page[1].split("\n");
+    let first;
+    for (let l of lines) {
+      let n = document.createElement("div");
+      n.textContent = l;
+      if (term && l.toLowerCase().includes(term)) {
+        n.className = "found";
+        if (!first) first = n;
+      }
+      body.append(n);
+    }
+    body.scrollTop = first ? first.offsetTop : 0;
+  };
+  lookup.oninput = () => {
+    list.replaceChildren();
+    let term = lookup.value.trim().toLowerCase();
+    rulePages.forEach(([title, txt], i) => {
+      if (txt.toLowerCase().includes(term))
+        list.add(new Option(title, String(i)));
+    });
+    paint();
+  };
+  list.onchange = paint;
+  lookup.oninput();
+}
+
+// Only a ChassisTune board with a matching profile receives trial requests.
+let stage = 0,
+  axis = 0,
+  testMode = 1,
+  capture = [],
+  latest = null,
+  baseline = null,
+  seen = 0,
+  requested = 0,
+  requestedAt = 0,
+  trialTag = -1,
+  log = [],
+  shown = "";
+const phases = ["Idle", "Ready · hold D30", "Running", "Complete", "Stopped"];
+function alive() {
+  return port && latest && Date.now() - seen < 450;
+}
+function matched() {
+  return alive() && latest.tag === fingerprint(c);
+}
+function clearBench() {
+  latest = null;
+  seen = 0;
+  requested = 0;
+  baseline = null;
+  trail = [];
+}
+async function benchWrite(id) {
+  if (!port?.writable || port.writable.locked || !latest) return;
+  const w = port.writable.getWriter();
+  try {
+    await w.write(
+      frame(
+        id,
+        serialSeq++ & 255,
+        id === 34
+          ? new Uint8Array(0)
+          : new Uint8Array([trialTag & 255, trialTag >> 8, requested]),
+      ),
+    );
+  } catch (e) {
+    requested = 0;
+    warn(e);
+  } finally {
+    w.releaseLock();
+  }
+}
+function cancelTrial() {
+  if (requested) benchWrite(34);
+  requested = 0;
+}
+setInterval(() => {
+  if (requested) {
+    if (
+      tab !== "Tuning" ||
+      !matched() ||
+      trialTag !== fingerprint(c) ||
+      document.hidden ||
+      Date.now() - requestedAt > 41000
+    )
+      cancelTrial();
+    else benchWrite(33);
+  }
+  if (tab === "Tuning") benchReadout();
+}, 90);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cancelTrial();
+});
+function onBench(b) {
+  let row = parseBench(b);
+  seen = Date.now();
+  if (latest && (row.ms < latest.ms || latest.tag !== row.tag)) {
+    cancelTrial();
+    baseline = null;
+    capture = [];
+  }
+  if (!baseline) baseline = row;
+  latest = row;
+  log.push(row);
+  if (log.length > 2500) log.shift();
+  if (
+    requested &&
+    row.mode === requested &&
+    row.tag === trialTag &&
+    [1, 2].includes(row.phase)
+  )
+    shown = "received";
+  if (shown === "received" && row.tag === trialTag && row.mode === testMode) {
+    if (
+      row.phase === 2 ||
+      ((row.phase === 3 || row.phase === 4) && capture.length)
+    )
+      capture.push(row);
+    if (row.mode === 8 && row.phase === 2) {
+      trail.push(row.pose[0] + "," + (c.arenaY - row.pose[1]));
+      draw();
+    }
+    if (row.phase >= 3) {
+      requested = 0;
+      if (
+        capture.length === 0 ||
+        row.ms - capture.filter((x) => x.phase === 2).at(-1).ms > 1200
+      )
+        shown = "";
+    }
+  }
+  if (requested && Date.now() - requestedAt > 1200 && shown !== "received")
+    cancelTrial();
+}
+function deltaPose() {
+  const h = baseline.pose[2],
+    dx = latest.pose[0] - baseline.pose[0],
+    dy = latest.pose[1] - baseline.pose[1];
+  return [
+    (Math.cos(h) * dx + Math.sin(h) * dy) * 1000,
+    (Math.cos(h) * dy - Math.sin(h) * dx) * 1000,
+    ((latest.pose[2] - h) * 180) / Math.PI,
+  ];
+}
+function benchReadout() {
+  if (!$("benchStatus")) return;
+  const online = alive(),
+    same = matched();
+  $("benchStatus").textContent = !online
+    ? port
+      ? "Waiting for ChassisTune…"
+      : "Offline · enter measurements or connect USB"
+    : (!same
+        ? "Profile changed · reflash ChassisTune"
+        : phases[latest.phase] || "Unknown") +
+      " · " +
+      (latest.bits & 128
+        ? "D34 open"
+        : latest.bits & 64
+          ? "D30 held"
+          : "D30 released") +
+      " · fault " +
+      (latest.bits & 63);
+  $("benchStatus").className = same && !latest.bits ? "ok" : "";
+  $("usbTune").textContent = port ? "Disconnect" : "Connect USB";
+  if ($("trial"))
+    $("trial").disabled = !(
+      same &&
+      !requested &&
+      !latest.bits &&
+      $("confirmTrial").checked &&
+      !socket
+    );
+  if (!online || !baseline) {
+    $("benchNumbers").textContent = "";
+    return;
+  }
+  let d = deltaPose(),
+    ticks = latest.ticks
+      .map((x, i) => x - baseline.ticks[i])
+      .slice(0, c.pods ? 2 : c.drive === "HOLONOMIC_3" ? 3 : 4);
+  $("benchNumbers").textContent =
+    "Δ forward " +
+    d[0].toFixed(1) +
+    " mm  ·  left " +
+    d[1].toFixed(1) +
+    " mm\nΔ yaw " +
+    d[2].toFixed(2) +
+    (c.pods ? "°  ·  pod ticks " : "°  ·  ticks ") +
+    ticks.join(" / ");
+  if (!$("benchPlot") || !capture.length) return;
+  if (testMode <= 4 && !c.feedback) {
+    $("peak").textContent = "Visual direction only · no motor encoders";
+    $("benchPlot").innerHTML = "";
+    return;
+  }
+  let series2 = capture.map((r) =>
+    r.mode <= 4
+      ? r.ticks[r.mode - 1] - capture[0].ticks[r.mode - 1]
+      : r.mode === 7
+        ? r.velocity[2]
+        : r.mode === 8
+          ? Math.hypot(r.velocity[0], r.velocity[1])
+          : r.velocity[r.mode - 5],
+  );
+  let peak = Math.max(0.001, ...series2.map(Math.abs));
+  $("benchPlot").innerHTML =
+    '<path stroke="#b8ced1" d="M0 40H300"/><polyline stroke="#087967" stroke-width="2" fill="none" points="' +
+    series2
+      .map((v, i) => (300 * i) / series2.length + "," + (40 - (36 * v) / peak))
+      .join(" ") +
+    '"/>';
+  let unit = testMode <= 4 ? "ticks" : testMode === 7 ? "rad/s" : "m/s";
+  $("peak").textContent = "Peak " + peak.toFixed(3) + " " + unit;
+  if (testMode <= 4) {
+    const a = capture.filter((x) => x.phase === 2).slice(-6);
+    if (a.length > 2) {
+      let j = testMode - 1,
+        rpm =
+          ((a.at(-1).ticks[j] - a[0].ticks[j]) * 60000) /
+          ((a.at(-1).ms - a[0].ms) * c.ppr * c.mode * c.ratio);
+      $("peak").textContent +=
+        " · W" + testMode + " raw " + rpm.toFixed(1) + " rpm at PWM 48";
+    }
+  }
+  if (testMode === 8) {
+    let [x, y, h] = capture.at(-1).pose,
+      [a, b] = c.points.at(-1),
+      dh = h - (c.angles.at(-1) * Math.PI) / 180;
+    $("peak").textContent +=
+      " · Endpoint " +
+      Math.round(1000 * Math.hypot(x - a, y - b)) +
+      " mm / " +
+      ((Math.atan2(Math.sin(dh), Math.cos(dh)) * 180) / Math.PI).toFixed(1) +
+      "° (odometry)";
+  }
+}
+function tunePanel(p, inputs) {
+  const names = ["Drivetrain", "Localization", "Foresight"];
+  let n = c.drive === "HOLONOMIC_3" ? 3 : 4;
+  let html =
+    '<h2>Chassis tuning</h2><div class="stages">' +
+    names
+      .map(
+        (k, i) =>
+          '<button id="stage' +
+          i +
+          '" class="' +
+          (stage === i ? "selected" : "") +
+          '">' +
+          (i + 1) +
+          " · " +
+          k +
+          "</button>",
+      )
+      .join("") +
+    '</div><p>Practice only. Upload ChassisTune to a Mega with motor power isolated. D34 needs independent stop feedback. No movement on connect.</p><div class="buttons"><button id="getBench">ChassisTune.ino ↓</button><button id="usbTune">Connect USB</button></div><p id="benchStatus"></p><div id="benchNumbers"></div><div class="buttons"><button id="zeroLog">Mark zero</button><button id="csv">CSV ↓</button></div>';
+  html +=
+    "<p>" +
+    (c.pods
+      ? "MPU6050 · " +
+        (c.feedback ? "6 encoders" : "2 tracking wheels · no motor encoders")
+      : "Drive-wheel feedback") +
+    "</p>";
+  let modes = [];
+  if (stage === 0) {
+    html +=
+      "<h3>1 · Wheel direction & speed</h3><p>Lift and secure the chassis. Check one wheel at a time. W1 front left, W2 front right, W3 rear left, W4 rear right for mecanum. A positive jog should drive forward. Correct inversion before floor trials.</p>";
+    html += !c.feedback
+      ? inputs({
+          length: "Wheelbase · m",
+          width: "Track · m",
+          diameter: "Drive wheel Ø · m",
+          cap: "PWM cap · 48–96",
+          rpm: "Base RPM at cap",
+        })
+      : inputs({
+          ppr: "Encoder PPR",
+          mode: "Decode ×1 or ×2",
+          ratio: "Turns / wheel",
+          cap: "PWM cap · 48–96",
+          rpm: "Base RPM at cap",
+          wheel: "Wheel Kp",
+          integral: "Wheel Ki",
+        });
+    for (let i = 0; i < n; i++) {
+      modes.push([i + 1, "Wheel " + (i + 1) + " · PWM 48"]);
+      html +=
+        '<div class="wheel"><b>W' +
+        (i + 1) +
+        "</b>" +
+        (c.feedback ? ["invert", "reverse"] : ["invert"])
+          .map(
+            (k, j) =>
+              '<label><input type="checkbox" data-wheel="' +
+              i +
+              '" data-mask="' +
+              k +
+              '" ' +
+              (c[k] & (1 << i) ? "checked" : "") +
+              ">" +
+              (j ? "Encoder" : "Motor") +
+              "</label>",
+          )
+          .join("") +
+        "</div>" +
+        inputs({ ["trim" + (i + 1)]: "RPM multiplier" });
+    }
+    html +=
+      "<p>Multiplier = measured wheel RPM ÷ base RPM at the same cap. Use an external tachometer if no motor encoders. Leave multipliers at 1 until measured. Tracking pod counts do not give motor RPM.</p>";
+  } else if (stage === 1) {
+    html +=
+      '<h3>2 · Localization</h3><label>Feedback<select id="sensors"><option value="pods">2 pods + MPU6050</option><option value="all">Pods + motor encoders</option><option value="drive">Drive encoders only</option></select></label>';
+    if (c.pods) {
+      html +=
+        "<p>Use the measured tracking wheel diameters and pulses per wheel revolution at ×1. MPU6050 Z axis up. Confirm positive forward, left and CCW.</p>" +
+        inputs({
+          podD: "Forward Ø · mm",
+          sideD: "Side Ø · mm",
+          podP: "Forward PPR",
+          podS: "Side PPR",
+          imuHigh: "AD0 high · 0 or 1",
+          bias: "Gyro bias · °/s",
+        }) +
+        ["Reverse forward", "Reverse left", "Reverse yaw"]
+          .map(
+            (v, i) =>
+              "<label>" +
+              v +
+              '<input type="checkbox" data-mask="podMask" data-wheel="' +
+              i +
+              '" ' +
+              (c.podMask & (1 << i) ? "checked" : "") +
+              "></label>",
+          )
+          .join("") +
+        '<p>Keep the robot still. Mark zero, wait at least 5 s and measure drift.</p><button id="bias">Apply stationary bias</button>';
+    }
+    html +=
+      '<p>Motor power off. Mark zero, then push straight forward or left on a measured line, or rotate counterclockwise. Measure one axis at a time.</p><select id="axis">' +
+      ["Forward · mm", "Left · mm", "Yaw · degrees"]
+        .map((s, i) => '<option value="' + i + '">' + s + "</option>")
+        .join("") +
+      '</select><label>Actual travel<input id="reference" type="number" value="' +
+      (axis === 2 ? 90 : 1000) +
+      '"></label><label>Reported travel<input id="reported" type="number" placeholder="Measured"></label><div class="buttons"><button id="takePose">Read USB</button><button class="primary" id="applyScale">Apply scale</button></div><p>New scale = current × actual / reported. Re-export and verify with a second run.</p>' +
+      inputs({
+        forwardScale: "Forward scale",
+        leftScale: "Left scale",
+        yawScale: "Yaw scale",
+      });
+    if (c.pods)
+      html +=
+        '<p>After scale calibration, mark zero. Rotate in place ≥60° about the robot center. Use the signed raw pod counts and calibrated yaw to fit offsets.</p><button id="offsets">Fit rotation offsets</button>' +
+        inputs({
+          parallelY: "Forward pod Y · mm",
+          lateralX: "Left pod X · mm",
+        });
+  } else {
+    modes = [
+      [5, "Forward"],
+      [6, "Strafe left"],
+      [7, "CCW turn"],
+      [8, "Practice route"],
+    ];
+    html +=
+      "<h3>3 · Foresight-style follower</h3><p>Measure speed just before cutoff and distance from cutoff to rest. Translation uses m/s and m. Rotation uses rad/s and rad.</p>";
+  }
+  if (modes.length) {
+    if (!modes.some((m) => m[0] === testMode)) testMode = +modes[0][0];
+    html +=
+      '<select id="trialMode">' +
+      modes
+        .map((m) => '<option value="' + m[0] + '">' + m[1] + "</option>")
+        .join("") +
+      "</select><p>" +
+      (testMode === 8
+        ? "Route trial · max 6 m or 30 s. Place at the starting pose and clear the full route. Blue trace is encoder position."
+        : stage === 0
+          ? c.feedback
+            ? "Jog ≤0.9 s or two wheel rotations. Test on stand only."
+            : "Jog ≤0.45 s at PWM 48. Stand only. No motor feedback."
+          : "Floor trial ≤1.7 s. Clear a wide test area. Stop limits use odometry.") +
+      '</p><label class="confirm"><input id="confirmTrial" type="checkbox">Fixture or area clear, stop tested</label><div class="buttons"><button id="trial" class="primary" disabled>Prepare trial</button><button id="abort">Cancel trial</button></div><p>Hold D30 only after Ready. Release to abort. Keep this tab active.</p><svg id="benchPlot" viewBox="0 0 300 80"></svg><div id="peak"></div>';
+  }
+  if (stage === 2) {
+    if (testMode !== 8)
+      html +=
+        '<label>Cutoff speed<input id="cutoff" type="number" step="any"></label><label>Drift<input id="drift" type="number" step="any"></label><div class="buttons"><button id="extract">Use last trial</button><button id="braking">Apply braking</button></div><p>Check the estimated drift against tape or video. The reaction delay is subtracted before fitting.</p>';
+    if (!c.feedback)
+      html +=
+        inputs({
+          forwardFF: "Forward feedforward",
+          leftFF: "Strafe feedforward",
+          turnFF: "Turn feedforward",
+        }) +
+        "<p>Start at 1. Use small corrections based on verified steady speeds. Forward and left trials request up to 0.18 m/s, turn up to 0.4 rad/s.</p>";
+    html +=
+      inputs({
+        forwardSpeed: "Forward limit · m/s",
+        leftSpeed: "Left limit · m/s",
+        forwardBrake: "Forward brake · m/s²",
+        leftBrake: "Left brake · m/s²",
+        turnBrake: "Yaw brake · rad/s²",
+        delay: "Reaction delay · s",
+        position: "Forward Kp",
+        lateralKp: "Left Kp",
+        heading: "Heading Kp",
+        turn: "Yaw limit · rad/s",
+        alpha: "Yaw accel · rad/s²",
+        speed: "Route speed · m/s",
+        accel: "Route accel · m/s²",
+        brake: "Route brake · m/s²",
+      }) +
+      "<p>Lower caps take priority. Increase gains gradually and test for oscillation. Save JSON and export the final route after repeatable trials.</p>";
+  }
+  p.innerHTML = html + '<p id="tuneNotice"></p>';
+  names.forEach((_, i) =>
+    bind("stage" + i, () => {
+      cancelTrial();
+      stage = i;
+      capture = [];
+      shown = "";
+      render();
+    }),
+  );
+  bind("getBench", () => download("ChassisTune.ino", generate(c, true)));
+  bind("usbTune", () => {
+    if (socket) return warn("Disconnect relay first");
+    if (port) cancelTrial();
+    $("connect").click();
+  });
+  bind("zeroLog", () => {
+    if (alive() && !requested) baseline = latest;
+    else warn("Connect a stationary board first.");
+  });
+  bind("csv", () =>
+    download(
+      "Chassis.csv",
+      "ms,mode,phase,status,t1,t2,t3,t4,x_m,y_m,h_rad,vx,vy,omega,profile\n" +
+        log
+          .map((r) =>
+            [
+              r.ms,
+              r.mode,
+              r.phase,
+              r.bits,
+              ...r.ticks,
+              ...r.pose,
+              ...r.velocity,
+              r.tag,
+            ].join(","),
+          )
+          .join("\n"),
+    ),
+  );
+  p.querySelectorAll("[data-wheel]").forEach(
+    (el) =>
+      (el.onchange = () =>
+        change(() => (c[el.dataset.mask] ^= 1 << Number(el.dataset.wheel)))),
+  );
+  if ($("sensors")) {
+    $("sensors").value = c.pods ? (c.feedback ? "all" : "pods") : "drive";
+    $("sensors").onchange = (e) =>
+      change(() => {
+        c.pods = +(e.target.value !== "drive");
+        c.feedback = +(e.target.value !== "pods");
+      });
+    if (c.pods) {
+      bind("bias", () =>
+        change(() => {
+          if (
+            !matched() ||
+            requested ||
+            latest.ms - baseline.ms < 5000 ||
+            (latest.bits & 63)
+          )
+            throw Error(
+              "Mark zero with the matching idle board and wait 5 seconds.",
+            );
+          if (
+            [0, 1].some(
+              (i) => Math.abs(latest.ticks[i] - baseline.ticks[i]) > 2,
+            )
+          )
+            throw Error("The pods moved. Repeat stationary test.");
+          c.bias = +(
+            c.bias +
+            ((deltaPose()[2] * 1000) / (latest.ms - baseline.ms) / c.yawScale) *
+              (c.podMask & 4 ? -1 : 1)
+          ).toFixed(5);
+        }),
+      );
+      bind("offsets", () =>
+        change(() => {
+          if (!matched() || requested || (latest.bits & 63))
+            throw Error("Check the idle board connection first.");
+          let a = podOffsets(
+            c,
+            latest.ticks[0] - baseline.ticks[0],
+            latest.ticks[1] - baseline.ticks[1],
+            deltaPose()[2],
+          );
+          c.parallelY = a[0];
+          c.lateralX = a[1];
+        }),
+      );
+    }
+  }
+  if ($("axis")) {
+    $("axis").value = axis;
+    $("axis").onchange = (e) => {
+      axis = +e.target.value;
+      render();
+    };
+    bind("takePose", () => {
+      if (!matched() || requested)
+        return warn("Use a matching, idle ChassisTune board.");
+      $("reported").value = deltaPose()[axis].toFixed(3);
+    });
+    bind("applyScale", () =>
+      change(() => {
+        let k = ["forwardScale", "leftScale", "yawScale"][axis];
+        c[k] = corrected(c[k], +$("reference").value, +$("reported").value);
+      }),
+    );
+  }
+  if ($("trialMode")) {
+    $("trialMode").value = testMode;
+    $("trialMode").onchange = (e) => {
+      cancelTrial();
+      testMode = +e.target.value;
+      capture = [];
+      shown = "";
+      render();
+    };
+    bind("abort", cancelTrial);
+    bind("trial", () => {
+      if (!matched() || latest.bits || requested || !$("confirmTrial").checked)
+        return;
+      if (
+        testMode === 8 &&
+        (review(c, series).length ||
+          series.at(-1).d > 6 ||
+          series.at(-1).time >= 30 ||
+          c.speed > 0.35)
+      )
+        return warn("Use a clear route under 6 m, 30 s and at most 0.35 m/s.");
+      $("confirmTrial").checked = false;
+      requested = testMode;
+      requestedAt = Date.now();
+      trialTag = latest.tag;
+      capture = [];
+      shown = "";
+      trail = [];
+      benchWrite(32);
+    });
+  }
+  if ($("extract")) {
+    bind("extract", () => {
+      try {
+        if (trialTag !== fingerprint(c))
+          throw Error("Repeat the trial with this profile.");
+        let m = fitLog(capture);
+        $("cutoff").value = m.speed.toFixed(5);
+        $("drift").value = m.drift.toFixed(5);
+      } catch (e) {
+        warn(e);
+      }
+    });
+    bind("braking", () =>
+      change(() => {
+        let k = ["forwardBrake", "leftBrake", "turnBrake"][testMode - 5];
+        c[k] = +stopping(
+          +$("cutoff").value,
+          +$("drift").value,
+          c.delay,
+        ).toFixed(4);
+      }),
+    );
+  }
+  benchReadout();
+}
+
+// @ts-check
+/** @returns {any} */
+const $ = (id) => document.getElementById(id);
+let socket;
+let c = structuredClone(demo),
+  tab = "Solo",
+  selected = 0,
+  undo = [],
+  redo = [],
+  series = [],
+  drag = -1,
+  playing = false,
+  cursor = 0,
+  prevTime = 0,
+  live = "Waiting for valid telemetry",
+  port,
+  reader,
+  serialSeq = 0,
+  lastRx = 0,
+  trail = [];
+const fmt = (x) => x.toFixed(2),
+  warn = (e) => ($("warning").textContent = e.message || e);
+function snapshot() {
+  cancelTrial();
+  playing = false;
+  undo.push(structuredClone(c));
+  if (undo.length > 40) undo.shift();
+  redo = [];
+}
+function change(fn) {
+  snapshot();
+  try {
+    fn();
+    validate(c);
+    sample(c);
+    $("warning").textContent = "";
+    render();
+  } catch (e) {
+    c = undo.pop();
+    render();
+    warn(e);
+  }
+}
+function bind(id, fn) {
+  $(id).onclick = fn;
+}
+function download(name, data) {
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], { type: "text/plain" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+bind("save", () => download("RoboPath.json", JSON.stringify(c, null, 2)));
+bind("export", () => {
+  try {
+    download("StudioRun.ino", generate(c));
+  } catch (e) {
+    warn(e);
+  }
+});
+bind("preset", () =>
+  change(() => {
+    if (socket || port) throw Error("Disconnect the bench link first");
+    c = structuredClone(demo);
+    tab = "Solo";
+    selected = cursor = 0;
+  }),
+);
+
+bind("load", () => $("json").click());
+$("json").onchange = async (e) => {
+  let file = e.target.files[0];
+  if (file) {
+    let t = await file.text();
+    change(() => {
+      if (port || socket) throw Error("Disconnect the bench link first");
+      c = { ...defaults, pods: 0, feedback: 1, ...JSON.parse(t) };
+      selected = 0;
+    });
+    e.target.value = "";
+  }
+};
+$("photo").onchange = (e) => {
+  let f = e.target.files[0];
+  if (!f) return;
+  let r = new FileReader();
+  r.onload = () => change(() => (c.image = String(r.result)));
+  r.readAsDataURL(f);
+};
+for (let id of ["undo", "redo"])
+  bind(id, () => {
+    let a = id === "undo" ? undo : redo;
+    if (a.length) {
+      if (port || socket) return warn("Disconnect before changing history.");
+      playing = false;
+      (a === undo ? redo : undo).push(c);
+      c = a.pop();
+      render();
+    }
+  });
+const tabs = [
+  "Solo",
+  "Tuning",
+  "Paths",
+  "Score",
+  "Rules",
+  "Robot",
+  "Arena",
+  "Simulation",
+
+  "Telemetry",
+  "Code",
+  "Guide",
+];
+function panel() {
+  $("tabs").innerHTML = tabs
+    .map(
+      (t) =>
+        '<button class="' +
+        (t === tab ? "chosen" : "") +
+        '">' +
+        t +
+        "</button>",
+    )
+    .join("");
+  for (let b of $("tabs").children)
+    b.onclick = () => {
+      cancelTrial();
+      tab = b.textContent;
+      render();
+    };
+  let p = $("panel"),
+    start = c.ends[selected - 1] || 0,
+    end = c.ends[selected];
+  const inputs = (obj) =>
+    Object.entries(obj)
+      .map(
+        ([key, name]) =>
+          "<label>" +
+          name +
+          '<input type="number" step="any" data-key="' +
+          key +
+          '" value="' +
+          c[key] +
+          '"></label>',
+      )
+      .join("");
+  p.innerHTML = "<h2>" + tab + "</h2>";
+  if (tab === "Solo" || tab === "Score") {
+    if (!c.solo)
+      p.innerHTML =
+        "<p>Choose the Solo preset above to start a V1.1 project.</p>";
+    else if (tab === "Solo") seasonPanel(p, c, change);
+    else matchPanel(p, c, change);
+  }
+  if (tab === "Rules") rulesPanel(p);
+  if (tab === "Paths") {
+    p.innerHTML =
+      "<h2>Path sequence</h2><p>Drag the numbered anchors and orange handles on the field.</p>" +
+      c.ends
+        .map(
+          (e, i) =>
+            '<button class="item ' +
+            (i === selected ? "selected" : "") +
+            '">0' +
+            (i + 1) +
+            " &nbsp; " +
+            ["", "Straight line", "Quadratic Bézier", "Cubic Bézier"][
+              e - (c.ends[i - 1] || 0)
+            ] +
+            " &nbsp; → " +
+            c.angles[i + 1] +
+            "°</button>",
+        )
+        .join("") +
+      '<label>Geometry<select id="kind"><option value="1">Straight</option><option value="2">Quadratic</option><option value="3">Cubic</option></select></label><label>Start heading °<input id="h0" type="number" value="' +
+      c.angles[selected] +
+      '"></label><label>End heading °<input id="h1" type="number" value="' +
+      c.angles[selected + 1] +
+      '"></label>' +
+      inputs({
+        speed: "Speed limit · m/s",
+        accel: "Acceleration · m/s²",
+        brake: "Braking · m/s²",
+      }) +
+      '<div class="buttons"><button id="add">＋ Segment</button><button id="remove">Remove last</button></div>';
+    const list = document.createElement("div");
+    list.innerHTML = "<p>Segment coordinates · mm from lower left</p>";
+    for (let i = start; i <= end; i++) {
+      let row = document.createElement("div");
+      row.className = "xy";
+      row.textContent =
+        i === start ? "Start" : i === end ? "End" : "Handle " + (i - start);
+      for (let j = 0; j < 2; j++) {
+        let n = document.createElement("input");
+        n.type = "number";
+        n.step = "1";
+        n.title = (j ? "Y" : "X") + " mm · point " + i;
+        n.value = String(Math.round(c.points[i][j] * 1000));
+        n.onchange = () =>
+          change(() => {
+            if (!n.value) throw Error("Enter a coordinate");
+            c.points[i][j] = Number(n.value) / 1000;
+          });
+        row.append(n);
+      }
+      list.append(row);
+    }
+    p.append(list);
+    p.querySelectorAll(".item").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          selected = i;
+          render();
+        }),
+    );
+    $("kind").value = end - start;
+    $("kind").onchange = (e) =>
+      change(() => {
+        let n = +e.target.value,
+          a = c.points[start],
+          b = c.points[end];
+        c.points.splice(
+          start + 1,
+          end - start - 1,
+          ...Array.from({ length: n - 1 }, (_, i) => bez([a, b], (i + 1) / n)),
+        );
+        for (let j = selected; j < c.ends.length; j++)
+          c.ends[j] += n - end + start;
+      });
+    for (let j = 0; j < 2; j++)
+      $("h" + j).onchange = (e) =>
+        change(() => (c.angles[selected + j] = +e.target.value));
+    bind("add", () =>
+      change(() => {
+        if (c.ends.length >= 5) throw Error("Five segments maximum");
+        let [x, y] = c.points.at(-1);
+        c.points.push([
+          x > c.arenaX / 2
+            ? x - Math.min(0.5, c.arenaX / 4)
+            : x + Math.min(0.5, c.arenaX / 4),
+          y,
+        ]);
+        c.ends.push(c.points.length - 1);
+        c.angles.push(c.angles.at(-1));
+        selected = c.ends.length - 1;
+      }),
+    );
+    bind("remove", () =>
+      change(() => {
+        if (c.ends.length > 1) {
+          c.ends.pop();
+          c.angles.pop();
+          c.points.length = c.ends.at(-1) + 1;
+          selected = c.ends.length - 1;
+        }
+      }),
+    );
+  }
+  if (tab === "Robot") {
+    p.innerHTML +=
+      '<label>Drive<select id="drive"><option>HOLONOMIC_3</option><option>X_DRIVE</option><option>MECANUM</option></select></label>' +
+      (c.feedback
+        ? inputs({
+            length: "Wheelbase / tri span",
+            width: "Track",
+            diameter: "Wheel diameter",
+            ppr: "Pulses / turn",
+            mode: "Decode ×1 or ×2",
+            ratio: "Encoder turns / wheel",
+            rpm: "Wheel RPM at cap",
+            invert: "Motor inversion mask",
+            reverse: "Encoder inversion mask",
+          })
+        : inputs({
+            length: "Wheelbase / tri span",
+            width: "Track",
+            diameter: "Drive wheel diameter",
+            rpm: "Wheel RPM at cap",
+            invert: "Motor inversion mask",
+          })) +
+      "<p>Bit 0 maps to wheel 1. Mega defaults · PWM 5–8, DIR 22–25, Configure the feedback type in Tuning → Localization. For the two-pod setup without motor encoders use D2/D26 forward and D3/D27 left.</p>";
+    $("drive").value = c.drive;
+    $("drive").onchange = (e) => change(() => (c.drive = e.target.value));
+  }
+  if (tab === "Arena" && c.solo) {
+    p.innerHTML =
+      '<h2>Official field</h2><p>The fixed layout uses Appendix §3 and Rulebook §14. Hovering is unnecessary. The green squares show six L1 spots and four shared L2 spots. Orange and blue PASS squares are transfer areas.</p><button id="data">Field JSON ↓</button> <button id="custom">Custom bench field</button><p>Custom mode removes the Solo rules and enables bench serial features.</p>';
+    bind("data", () =>
+      download("Solo2027.json", JSON.stringify(field, null, 2)),
+    );
+    bind("custom", () => change(() => (c.solo = false)));
+  }
+  if (tab === "Arena" && !c.solo) {
+    p.innerHTML +=
+      inputs({ arenaX: "Field X · m", arenaY: "Field Y · m" }) +
+      '<button id="image">Import field image</button> <button id="clear">Clear</button><p>Crop to the field boundary first. The image fills the dimensions above. Resizing scales the control points too.</p>';
+    bind("image", () => $("photo").click());
+    bind("clear", () => change(() => (c.image = "")));
+  }
+  if (tab === "Simulation")
+    p.innerHTML +=
+      inputs({
+        lag: "Motor lag · s",
+        slip: "Slip fraction",
+        noise: "Speed noise · m/s",
+        hz: "Update rate · Hz",
+      }) +
+      "<p>The orange trace includes wheel saturation and first-order lag. Heading is ideal. The time estimate assumes a stop at each segment. Firmware also corrects endpoint error.</p>";
+  if (tab === "Tuning") tunePanel(p, inputs);
+  if (!c.solo && tab === "Telemetry")
+    p.innerHTML +=
+      '<div id="live">' +
+      live +
+      "</div><p>Use the Telemetry example over USB or connect through the ESP32 bridge. The blue trail shows received positions. A working link is required for the stop button.</p><button id='wifi'>Toggle local Wi-Fi relay</button>";
+  if (!c.solo && tab === "Telemetry")
+    bind("wifi", () => {
+      if (port) return warn("Disconnect USB first");
+      if (socket) {
+        socket.close();
+        return;
+      }
+      socket = new WebSocket("ws://127.0.0.1:9124");
+      socket.binaryType = "arraybuffer";
+      socket.onmessage = (e) => receive(Array.from(new Uint8Array(e.data)));
+      socket.onerror = () =>
+        warn("Start tools/relay.py and open Studio on localhost:8000");
+      socket.onclose = () => (socket = null);
+    });
+  if (tab === "Code") {
+    p.innerHTML += '<pre id="src"></pre>';
+    try {
+      $("src").textContent = generate(c);
+    } catch (e) {
+      $("src").textContent = e.message;
+    }
+  }
+  if (tab === "Guide")
+    p.innerHTML +=
+      "<ol><li>Install RoboPath.zip through Arduino IDE. Select Mega 2560.</li><li>Measure geometry and wheel RPM at the configured PWM cap. Verify direction and counts on a stand.</li><li>Set arena dimensions, edit your route and inspect playback. Check clearance independently.</li><li>Review the exported sketch and wiring guide. Use an independent power cutoff and NC stop input D34 to ground.</li><li>Studio uses the bridge USB port. Generated sketches accept A on the separate Mega USB console to start once and ! to stop. Never rely on wireless stop alone.</li></ol>";
+  if (c.solo && tab === "Guide")
+    p.innerHTML =
+      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.3.0 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
+  if (c.solo && tab === "Telemetry")
+    p.innerHTML =
+      "<p>Bench link unavailable in the Solo profile. Rule 11 restricts communication. Rule 12.2 prohibits a remote emergency stop.</p>";
+
+  p.querySelectorAll("[data-key]").forEach(
+    (el) =>
+      (el.onchange = () =>
+        change(() => {
+          let k = el.dataset.key,
+            v = +el.value;
+          if (k === "arenaX" || k === "arenaY")
+            for (let q of c.points) q[k === "arenaX" ? 0 : 1] *= v / c[k];
+          c[k] = v;
+        })),
+  );
+}
+function render() {
+  selected = Math.min(selected, c.ends.length - 1);
+  series = sample(c);
+  let last = series.at(-1);
+  let flags = review(c, series);
+  $("session").textContent = c.solo
+    ? "ABU ROBOCON 2027 / SOLO · V1.1"
+    : "CUSTOM / BENCH ONLY";
+  $("export").disabled = flags.length > 0;
+  $("audit").className = flags.length ? "issue" : "";
+  $("audit").textContent = c.solo
+    ? flags.length
+      ? flags.map((f) => fmt(f.t) + " s · " + f.text).join("  /  ")
+      : c.team +
+        " · " +
+        c.role +
+        " · " +
+        c.zone +
+        "   /   No sampled conflicts · Check loads, clearance and actual field."
+    : "Custom field · No competition checks";
+  for (let id of ["stop", "connect", "status"]) $(id).hidden = !!c.solo;
+  $("preset").textContent = c.solo ? "Reset Solo" : "Solo preset";
+  $("title").textContent = c.solo
+    ? "The Pursuit of Mustika Nusantara"
+    : "Custom workspace";
+
+  $("dimension").textContent =
+    c.arenaX + " × " + c.arenaY + " m   /   " + c.drive.replaceAll("_", " ");
+  $("metrics").innerHTML = [
+    ["LENGTH", fmt(last.d) + " m"],
+    ["EST. TIME", fmt(last.time) + " s"],
+    ["SEGMENTS", c.ends.length + " / 5"],
+  ]
+    .map(([k, v]) => "<div><small>" + k + "</small><b>" + v + "</b></div>")
+    .join("");
+  let s = $("arena"),
+    H = c.arenaY,
+    W = c.arenaX,
+    r = Math.min(H, W) / (c.solo ? 94 : 65);
+  s.setAttribute("viewBox", [-r * 4, -r * 4, W + 8 * r, H + 8 * r].join(" "));
+  const line = (xs, color, width, more = "") =>
+    '<polyline points="' +
+    xs.map(([x, y]) => x + "," + (H - y)).join(" ") +
+    '" stroke="' +
+    color +
+    '" stroke-width="' +
+    width +
+    '" fill="none" ' +
+    more +
+    "/>";
+  let chart = series.filter(
+    (_, i) => i % Math.max(1, Math.floor(series.length / 550)) === 0,
+  );
+  if (chart.at(-1) !== series.at(-1)) chart.push(series.at(-1));
+  let grid = Math.max(0.1, Math.pow(10, Math.floor(Math.log10(W / 3))) / 2);
+  s.innerHTML =
+    '<defs><pattern id="grid" width="' +
+    grid +
+    '" height="' +
+    grid +
+    '" patternUnits="userSpaceOnUse"><path d="M0 ' +
+    grid +
+    "V0H" +
+    grid +
+    '" stroke="#adc9c8" fill="none" stroke-width="' +
+    r * 0.16 +
+    '"/></pattern></defs><rect width="' +
+    W +
+    '" height="' +
+    H +
+    '" fill="#f9fcfa"/>' +
+    (c.solo ? fieldSVG() : "") +
+    (c.image
+      ? '<image href="' +
+        c.image +
+        '" width="' +
+        W +
+        '" height="' +
+        H +
+        '" preserveAspectRatio="none"/>'
+      : "") +
+    '<rect width="' +
+    W +
+    '" height="' +
+    H +
+    '" fill="url(#grid)" stroke="#8caeae" stroke-width="' +
+    r * 0.2 +
+    '"/>' +
+    line(
+      c.points,
+      "#94a7a6",
+      r * 0.3,
+      'stroke-dasharray="' + r + " " + r + '"',
+    ) +
+    line(
+      chart.map((q) => [q.a, q.b]),
+      "#087766",
+      r * 0.85,
+    ) +
+    line(
+      chart.map((q) => [q.x, q.y]),
+      "#ed822e",
+      r * 0.4,
+      'stroke-dasharray="' + r * 2 + " " + r + '"',
+    ) +
+    '<g id="trace"></g><g id="bot" pointer-events="none"><rect x="' +
+    -(c.solo ? c.bodyL : c.length) / 2 +
+    '" y="' +
+    -(c.solo ? c.bodyW : c.width) / 2 +
+    '" width="' +
+    (c.solo ? c.bodyL : c.length) +
+    '" height="' +
+    (c.solo ? c.bodyW : c.width) +
+    '" rx="' +
+    r +
+    '" fill="#153b46" stroke="white" stroke-width="' +
+    r * 0.25 +
+    '"/><path d="M-' +
+    r +
+    " -" +
+    r +
+    "L" +
+    r +
+    " 0L-" +
+    r +
+    " " +
+    r +
+    '" fill="none" stroke="#88ffcd" stroke-width="' +
+    r * 0.55 +
+    '"/></g>' +
+    c.points
+      .map(([x, y], i) => {
+        let n = [0, ...c.ends].indexOf(i);
+        return (
+          '<circle data-i="' +
+          i +
+          '" cx="' +
+          x +
+          '" cy="' +
+          (H - y) +
+          '" r="' +
+          (n < 0 ? r * 1.1 : r * 1.65) +
+          '" fill="' +
+          (n < 0 ? "#ffba72" : "#087967") +
+          '" stroke="white" stroke-width="' +
+          r * 0.34 +
+          '"/>' +
+          (n < 0
+            ? ""
+            : '<text x="' +
+              x +
+              '" y="' +
+              (H - y + r * 0.54) +
+              '" text-anchor="middle" font-size="' +
+              r * 1.6 +
+              '" font-weight="bold" fill="white" pointer-events="none">' +
+              (n + 1) +
+              "</text>")
+        );
+      })
+      .join("");
+  $("graph").innerHTML = ["speed", "actual"]
+    .map(
+      (k, i) =>
+        '<polyline fill="none" stroke="' +
+        (i ? "#ed822e" : "#087967") +
+        '" stroke-width="2" points="' +
+        chart
+          .map(
+            (q) =>
+              (600 * q.time) / last.time +
+              "," +
+              (67 - (58 * q[k]) / (c.speed + c.noise)),
+          )
+          .join(" ") +
+        '"/>',
+    )
+    .join("");
+  panel();
+  draw();
+}
+function draw() {
+  let q = series[Math.round(cursor * (series.length - 1))];
+  $("bot").setAttribute(
+    "transform",
+    "translate(" +
+      q.x +
+      " " +
+      (c.arenaY - q.y) +
+      ") rotate(" +
+      (-q.h * 180) / Math.PI +
+      ")",
+  );
+  $("elapsed").textContent = fmt(q.time) + " s";
+  $("speed").textContent = fmt(q.speed) + " m/s";
+  $("time").value = cursor * 1000;
+  $("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
+  $("location").textContent =
+    "X " +
+    fmt(q.a) +
+    " m    Y " +
+    fmt(q.b) +
+    " m    θ " +
+    fmt((q.h * 180) / Math.PI) +
+    "°";
+  $("trace").innerHTML =
+    '<polyline stroke="#3477de" stroke-width=".02" fill="none" points="' +
+    trail.join(" ") +
+    '"/>';
+}
+let svg = $("arena");
+svg.onpointerdown = (e) => {
+  if (e.target.dataset.i === undefined) return;
+  snapshot();
+  drag = +e.target.dataset.i;
+  svg.setPointerCapture(e.pointerId);
+};
+svg.onpointermove = (e) => {
+  if (drag < 0) return;
+  let a = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+      svg.getScreenCTM().inverse(),
+    ),
+    old = c.points[drag];
+  c.points[drag] = [
+    Math.min(c.arenaX, Math.max(0, a.x)),
+    Math.min(c.arenaY, Math.max(0, c.arenaY - a.y)),
+  ];
+  try {
+    validate(c);
+    render();
+    warn("");
+  } catch (err) {
+    c.points[drag] = old;
+    warn(err);
+  }
+};
+svg.onlostpointercapture = () => (drag = -1);
+$("time").oninput = (e) => {
+  cursor = e.target.value / 1000;
+  playing = false;
+  draw();
+};
+function tick(now) {
+  if (!playing) return;
+  cursor = Math.min(
+    1,
+    cursor + Math.max(0, now - prevTime) / 1000 / series.at(-1).time,
+  );
+  prevTime = now;
+  if (cursor === 1) playing = false;
+  draw();
+  if (playing) requestAnimationFrame(tick);
+}
+bind("play", () => {
+  if (cursor === 1) cursor = 0;
+  playing = !playing;
+  prevTime = performance.now();
+  draw();
+  if (playing) requestAnimationFrame(tick);
+});
+async function send(id, data = new Uint8Array(0)) {
+  if (c.solo) return;
+  if (socket?.readyState === 1 && id === 2) {
+    socket.send(frame(2, serialSeq++ & 255));
+    return;
+  }
+  if (!port?.writable) return warn("No USB link. Use the physical cutoff.");
+  try {
+    let w = port.writable.getWriter();
+    try {
+      await w.write(frame(id, serialSeq++ & 255, data));
+    } finally {
+      w.releaseLock();
+    }
+  } catch (e) {
+    warn(e);
+  }
+}
+bind("stop", () => {
+  if (!c.solo) send(2);
+});
+function receive(b) {
+  if (b.length < 6 || b[0] !== 165 || b.length !== b[3] + 6 || b[3] > 48)
+    return;
+  if (crc(b.slice(1, -2)) !== (b.at(-2) | (b.at(-1) << 8))) return;
+  if (b[1] === 35 && b[3] === 48) {
+    onBench(b);
+    return;
+  }
+  if (b[1] === 3) {
+    warn(b[4] ? "Command acknowledged" : "Command rejected");
+    return;
+  }
+  if (b[1] !== 1 || b[3] !== 48) return;
+  lastRx = Date.now();
+  let v = new DataView(Uint8Array.from(b).buffer),
+    a = Array.from({ length: 11 }, (_, i) => v.getFloat32(4 + 4 * i, true));
+  if (!a.every(Number.isFinite)) return;
+  trail.push(a[0] + "," + (c.arenaY - a[1]));
+  if (trail.length > 250) trail.shift();
+  live =
+    "Protocol " +
+    b[51] +
+    " · Fault " +
+    b[48] +
+    "\n" +
+    (b[49] ? "Armed" : "Disarmed") +
+    " / " +
+    (b[50] ? "Busy" : "Idle") +
+    "\nX " +
+    fmt(a[0]) +
+    " m    Y " +
+    fmt(a[1]) +
+    " m\nHeading " +
+    fmt((a[2] * 180) / Math.PI) +
+    "°\nSpeed " +
+    fmt(Math.hypot(a[3], a[4])) +
+    " m/s\nRPM " +
+    a.slice(6, 10).map(Math.round).join(" / ") +
+    "\nSegment " +
+    Math.round(a[10] * 100) +
+    "%";
+  if ($("live")) $("live").textContent = live;
+  draw();
+}
+setInterval(
+  () =>
+    ($("status").textContent =
+      !port && !socket
+        ? "● Offline"
+        : Date.now() - lastRx < 600
+          ? "● Live"
+          : "● No data"),
+  250,
+);
+bind("connect", async () => {
+  if (c.solo && tab !== "Tuning") return;
+  if (socket) return warn("Disconnect relay first");
+  if (reader) {
+    await reader.cancel();
+    return;
+  }
+  try {
+    let serial = Reflect.get(navigator, "serial");
+    if (!serial)
+      throw Error(
+        "Web Serial requires a compatible Chromium browser and secure context.",
+      );
+    port = await serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    reader = port.readable.getReader();
+    $("connect").textContent = "Disconnect";
+    let b = [],
+      last = 0;
+    while (true) {
+      let { done, value } = await reader.read();
+      if (done) break;
+      if (Date.now() - last > 60) b = [];
+      last = Date.now();
+      for (let x of value) {
+        if (!b.length && x !== 165) continue;
+        b.push(x);
+        if (b[3] > 48) b = [];
+        else if (b.length === 6 + b[3]) {
+          receive(b);
+          b = [];
+        }
+      }
+    }
+  } catch (e) {
+    warn(e);
+  } finally {
+    clearBench();
+    reader?.releaseLock();
+    reader = null;
+    await port?.close().catch(() => {});
+    port = null;
+    $("connect").textContent = "Connect USB";
+  }
+});
+render();
+</script></html>

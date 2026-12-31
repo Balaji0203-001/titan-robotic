@@ -1,5 +1,9 @@
 # RoboPath 0.3.0 · ABU Robocon Solo 2027
 
+[Open RoboPath Studio](https://balaji0203-001.github.io/titan-robotic/) · [Download the standalone dashboard](https://github.com/Balaji0203-001/titan-robotic/raw/refs/heads/main/index.html)
+
+Select **Tuning** for drivetrain, localization and braking tests. Simulation works without a robot. To refresh GitHub Pages after editing Studio, run `cd studio && node build.cjs --pages` and commit the root `index.html`. This build excludes the local rulebook index.
+
 Start with the [mecanum tuning guide](docs/Mecanum-Tuning.md) for two tracking wheels and MPU6050. Use ChassisTune for practice. Run `python3 tools/replay.py` after building Studio to replay the generated example.
 
 Read [Solo setup and limits](docs/SOLO.md) and [verification](PROJECT_STATUS.md). Build Studio with `cd studio && node build.cjs` from the project root. Open `studio/dist/RoboPathStudio.html` locally. Copy `firmware/Arduino/RoboPath` into your Arduino sketchbook libraries folder. Solo routes use physical inputs and do not use a USB console. Both robot envelopes and drive constants are editable examples. No physical validation. Do not use the ESP32 bridge or bench remote stop in a match. The BR remote freeze receiver and all-mechanism safety integration remain hardware work.
