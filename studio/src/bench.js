@@ -397,6 +397,9 @@ function tunePanel(p, inputs) {
       capture = [];
       shown = "";
       render();
+      p.scrollTop = 0;
+      if (matchMedia("(max-width:840px)").matches)
+        p.scrollIntoView({ block: "start" });
     }),
   );
   bind("getBench", () => download("ChassisTune.ino", generate(c, true)));
@@ -448,7 +451,7 @@ function tunePanel(p, inputs) {
             !matched() ||
             requested ||
             latest.ms - baseline.ms < 5000 ||
-            (latest.bits & 63)
+            latest.bits & 63
           )
             throw Error(
               "Mark zero with the matching idle board and wait 5 seconds.",
@@ -468,7 +471,7 @@ function tunePanel(p, inputs) {
       );
       bind("offsets", () =>
         change(() => {
-          if (!matched() || requested || (latest.bits & 63))
+          if (!matched() || requested || latest.bits & 63)
             throw Error("Check the idle board connection first.");
           let a = podOffsets(
             c,
@@ -508,6 +511,9 @@ function tunePanel(p, inputs) {
       capture = [];
       shown = "";
       render();
+      p.scrollTop = 0;
+      if (matchMedia("(max-width:840px)").matches)
+        p.scrollIntoView({ block: "start" });
     };
     bind("abort", cancelTrial);
     bind("trial", () => {

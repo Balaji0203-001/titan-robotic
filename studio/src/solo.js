@@ -154,8 +154,25 @@ function soloField() {
 }
 const field = soloField();
 function fieldSVG() {
+  // Keep the original field drawing colours in exported engineering data.
+  const palette = {
+    "#aad2e6": "#182e4e",
+    "#f0d2d2": "#422535",
+    "#3200ff": "#356ee0",
+    "#df2222": "#cc4158",
+    "#96d7dc": "#214467",
+    "#ebb4a0": "#613547",
+    "#82b4c8": "#265483",
+    "#c8968c": "#824555",
+    "#3caaf5": "#1462a8",
+    "#f5aa3c": "#9a5620",
+    "#f5f0c8": "#655333",
+    "#bebeb9": "#465167",
+    "#643e00": "#97a8bd",
+    "#286432": "#117259",
+  };
   let out =
-    '<g transform="scale(.001)" pointer-events="none" font-family="system-ui" font-size="155" font-weight="700" text-anchor="middle">';
+    '<g transform="scale(.001)" pointer-events="none" font-family="system-ui" font-size="174" font-weight="700" text-anchor="middle">';
   for (let r of field.shapes) {
     let y = 11000 - r.y - r.h;
     out +=
@@ -168,8 +185,8 @@ function fieldSVG() {
       '" height="' +
       r.h +
       '" fill="' +
-      r.color +
-      '" stroke="#324451" stroke-width="9"/>';
+      (palette[r.color] || r.color) +
+      '" stroke="#8191a8" stroke-width="9"/>';
     if (r.label)
       out +=
         '<text x="' +
@@ -177,7 +194,7 @@ function fieldSVG() {
         '" y="' +
         (y + r.h / 2 + 52) +
         '" fill="' +
-        (["spot", "start", "retry"].includes(r.type) ? "white" : "#223945") +
+        (["spot", "start", "retry"].includes(r.type) ? "white" : "#f4f6fb") +
         '">' +
         r.label +
         "</text>";
@@ -200,7 +217,7 @@ function fieldSVG() {
       ')"><rect x="-100" y="-100" width="200" height="100" fill="#df2222"/><rect x="-100" width="200" height="100" fill="#3200ff"/></g>';
   return (
     out +
-    '<rect width="11000" height="11000" stroke="#643e00" stroke-width="28" fill="none"/><g font-size="205" fill="#243d43"><text x="5500" y="4950">L2 · +900</text><text x="3250" y="5500">L1 · +600</text><text x="7750" y="5500">L1 · +600</text><text x="5500" y="920">MUSTIKA</text><text x="5500" y="8990">SKY</text></g></g>'
+    '<rect width="11000" height="11000" stroke="#a3b7d2" stroke-width="28" fill="none"/><g font-size="190" fill="#f4f6fb"><text x="5500" y="4880">L2 · +900</text><text x="3250" y="5500">L1 · +600</text><text x="7750" y="5500">L1 · +600</text><text x="5500" y="530">MUSTIKA</text><text x="5500" y="8990">SKY</text></g></g>'
   );
 }
 function validateSolo(c) {

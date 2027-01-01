@@ -8,6 +8,11 @@ with sync_playwright() as pw:
  page.goto((Path(__file__).parent/'dist/RoboPathStudio.html').resolve().as_uri())
  page.wait_for_selector('#bot',timeout=3000)
  page.screenshot(path='/tmp/studio.png')
+ full=page.locator('#arena').get_attribute('viewBox')
+ page.click('#focus')
+ assert page.locator('#arena').get_attribute('viewBox')!=full
+ page.click('#focus')
+ assert page.locator('#arena').get_attribute('viewBox')==full
  assert page.locator('#stop').is_hidden()
  page.get_by_role('button',name='Rules',exact=True).click()
  page.fill('#lookup','11.19')
@@ -35,6 +40,10 @@ with sync_playwright() as pw:
  assert d.value.suggested_filename=='StudioRun.ino'
  page.set_viewport_size(dict(width=390,height=840))
  assert page.evaluate('document.body.scrollWidth')<=390
+ page.get_by_role('button',name='Tuning',exact=True).click()
+ page.click('#stage1')
+ page.click('#backField')
+ assert page.locator('#arena').bounding_box()['y']<200
  assert not errors,errors
  print('Browser smoke PASS')
  b.close()

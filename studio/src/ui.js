@@ -99,37 +99,76 @@ for (let id of ["undo", "redo"])
       render();
     }
   });
-const tabs = [
-  "Solo",
-  "Tuning",
-  "Paths",
-  "Score",
-  "Rules",
-  "Robot",
-  "Arena",
-  "Simulation",
-
-  "Telemetry",
-  "Code",
-  "Guide",
-];
+const icons = {
+  folder: "M3 19V5h7l2 3h9v11Z M3 11h18",
+  save: "M4 4h13l3 3v13H4Z M8 20v-7h8v7 M8 4v5h7V4",
+  download: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
+  undo: "M9 5 3 11l6 6M3 11h11q6 0 6 7",
+  redo: "M15 5l6 6-6 6m6-6H10q-6 0-6 7",
+  focus: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M9 12h6m-3-3v6",
+  Solo: "M3 5h18v14H3ZM12 5v14M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+  Paths:
+    "M3 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 18h8a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8",
+  Arena: "m2 8 10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5",
+  Simulation: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M10 8l6 4-6 4Z",
+  Robot: "M4 8h16v12H4ZM12 8V4m-2 0h4M9 13v2m6-2v2M2 12v4m20-4v4",
+  Tuning:
+    "M3 6h5m4 0h9M3 12h11m4 0h3M3 18h4m4 0h10M8 4h4v4H8Zm6 6h4v4h-4Zm-7 6h4v4H7Z",
+  Telemetry: "M2 12h5l3-9 4 18 3-9h5",
+  Code: "M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16",
+  Score: "M4 20V10h4v10Zm6 0V4h4v16Zm6 0v-7h4v7Z",
+  Rules: "M5 3h14v18H5ZM9 8h6m-6 4h6m-6 4h3",
+  Guide: "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14",
+};
+const icon = (key) =>
+  '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+  icons[key] +
+  '"/></svg>';
+document
+  .querySelectorAll("button[data-icon]")
+  .forEach((b) =>
+    b.insertAdjacentHTML("afterbegin", icon(b.getAttribute("data-icon"))),
+  );
+let routeFocus = false;
+bind("focus", () => {
+  routeFocus = !routeFocus;
+  render();
+});
+bind("backField", () =>
+  document.querySelector(".field").scrollIntoView({ block: "start" }),
+);
+const groups = {
+  Workspace: ["Solo", "Paths", "Tuning", "Simulation"],
+  Setup: ["Robot", "Arena", "Telemetry", "Code"],
+  Competition: ["Score", "Rules", "Guide"],
+};
+$("tabs").innerHTML = Object.entries(groups)
+  .map(
+    ([g, items]) =>
+      "<small>" +
+      g +
+      "</small>" +
+      items
+        .map((t) => '<button data-tab="' + t + '">' + icon(t) + t + "</button>")
+        .join(""),
+  )
+  .join("");
+for (const b of $("tabs").querySelectorAll("button"))
+  b.onclick = () => {
+    cancelTrial();
+    tab = b.dataset.tab;
+    render();
+    $("panel").scrollTop = 0;
+    if (matchMedia("(max-width: 840px)").matches) {
+      b.scrollIntoView({ block: "nearest", inline: "center" });
+      $("panel").scrollIntoView({ block: "start" });
+    }
+  };
 function panel() {
-  $("tabs").innerHTML = tabs
-    .map(
-      (t) =>
-        '<button class="' +
-        (t === tab ? "chosen" : "") +
-        '">' +
-        t +
-        "</button>",
-    )
-    .join("");
-  for (let b of $("tabs").children)
-    b.onclick = () => {
-      cancelTrial();
-      tab = b.textContent;
-      render();
-    };
+  for (const b of $("tabs").querySelectorAll("button")) {
+    b.classList.toggle("chosen", b.dataset.tab === tab);
+    b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
+  }
   let p = $("panel"),
     start = c.ends[selected - 1] || 0,
     end = c.ends[selected];
@@ -371,12 +410,7 @@ function render() {
   $("audit").textContent = c.solo
     ? flags.length
       ? flags.map((f) => fmt(f.t) + " s · " + f.text).join("  /  ")
-      : c.team +
-        " · " +
-        c.role +
-        " · " +
-        c.zone +
-        "   /   No sampled conflicts · Check loads, clearance and actual field."
+      : c.team + " · " + c.role + " · " + c.zone + "   /   No sampled conflicts"
     : "Custom field · No competition checks";
   for (let id of ["stop", "connect", "status"]) $(id).hidden = !!c.solo;
   $("preset").textContent = c.solo ? "Reset Solo" : "Solo preset";
@@ -385,7 +419,11 @@ function render() {
     : "Custom workspace";
 
   $("dimension").textContent =
-    c.arenaX + " × " + c.arenaY + " m   /   " + c.drive.replaceAll("_", " ");
+    c.arenaX +
+    " × " +
+    c.arenaY +
+    " m   ·   " +
+    c.drive.replaceAll("_", " ").toLowerCase();
   $("metrics").innerHTML = [
     ["LENGTH", fmt(last.d) + " m"],
     ["EST. TIME", fmt(last.time) + " s"],
@@ -397,7 +435,30 @@ function render() {
     H = c.arenaY,
     W = c.arenaX,
     r = Math.min(H, W) / (c.solo ? 94 : 65);
-  s.setAttribute("viewBox", [-r * 4, -r * 4, W + 8 * r, H + 8 * r].join(" "));
+  $("undo").disabled = !undo.length;
+  $("redo").disabled = !redo.length;
+  $("focus").setAttribute("aria-pressed", String(routeFocus));
+  $("focus").title = routeFocus ? "Show full field" : "Focus route";
+  $("focus").setAttribute("aria-label", $("focus").title);
+  if (drag < 0) {
+    const xs = c.points.map((p) => p[0]),
+      ys = c.points.map((p) => H - p[1]);
+    let l = Math.min(...xs),
+      t = Math.min(...ys),
+      pad = Math.max(5 * r, c.bodyL || c.length, c.bodyW || c.width);
+    s.setAttribute(
+      "viewBox",
+      (routeFocus
+        ? [
+            l - pad,
+            t - pad,
+            Math.max(...xs) - l + 2 * pad,
+            Math.max(...ys) - t + 2 * pad,
+          ]
+        : [-r * 3, -r * 3, W + 6 * r, H + 6 * r]
+      ).join(" "),
+    );
+  }
   const line = (xs, color, width, more = "") =>
     '<polyline points="' +
     xs.map(([x, y]) => x + "," + (H - y)).join(" ") +
@@ -422,8 +483,8 @@ function render() {
     grid +
     "V0H" +
     grid +
-    '" stroke="#adc9c8" fill="none" stroke-width="' +
-    r * 0.16 +
+    '" stroke="#75869d" fill="none" stroke-width="' +
+    r * 0.09 +
     '"/></pattern></defs><rect width="' +
     W +
     '" height="' +
@@ -454,12 +515,12 @@ function render() {
     ) +
     line(
       chart.map((q) => [q.a, q.b]),
-      "#087766",
+      "#52f5bf",
       r * 0.85,
     ) +
     line(
       chart.map((q) => [q.x, q.y]),
-      "#ed822e",
+      "#ffb158",
       r * 0.4,
       'stroke-dasharray="' + r * 2 + " " + r + '"',
     ) +
@@ -485,7 +546,7 @@ function render() {
     r +
     " " +
     r +
-    '" fill="none" stroke="#88ffcd" stroke-width="' +
+    '" fill="none" stroke="#62edbf" stroke-width="' +
     r * 0.55 +
     '"/></g>' +
     c.points
@@ -501,7 +562,7 @@ function render() {
           '" r="' +
           (n < 0 ? r * 1.1 : r * 1.65) +
           '" fill="' +
-          (n < 0 ? "#ffba72" : "#087967") +
+          (n < 0 ? "#ffba72" : "#29ad8a") +
           '" stroke="white" stroke-width="' +
           r * 0.34 +
           '"/>' +
@@ -523,7 +584,7 @@ function render() {
     .map(
       (k, i) =>
         '<polyline fill="none" stroke="' +
-        (i ? "#ed822e" : "#087967") +
+        (i ? "#ffb158" : "#60ebbc") +
         '" stroke-width="2" points="' +
         chart
           .map(
@@ -536,6 +597,10 @@ function render() {
         '"/>',
     )
     .join("");
+  $("graph").insertAdjacentHTML(
+    "beforeend",
+    '<line id="needle" y1="0" y2="72" stroke="#bdcfe6" stroke-dasharray="3 3"/>',
+  );
   panel();
   draw();
 }
@@ -551,8 +616,11 @@ function draw() {
       (-q.h * 180) / Math.PI +
       ")",
   );
-  $("elapsed").textContent = fmt(q.time) + " s";
+  $("elapsed").textContent =
+    fmt(q.time) + " / " + fmt(series.at(-1).time) + " s";
   $("speed").textContent = fmt(q.speed) + " m/s";
+  $("needle").setAttribute("x1", (600 * q.time) / series.at(-1).time);
+  $("needle").setAttribute("x2", (600 * q.time) / series.at(-1).time);
   $("time").value = cursor * 1000;
   $("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
   $("location").textContent =
@@ -594,7 +662,10 @@ svg.onpointermove = (e) => {
     warn(err);
   }
 };
-svg.onlostpointercapture = () => (drag = -1);
+svg.onlostpointercapture = () => {
+  drag = -1;
+  render();
+};
 $("time").oninput = (e) => {
   cursor = e.target.value / 1000;
   playing = false;

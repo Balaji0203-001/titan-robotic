@@ -73,11 +73,11 @@ function matchPanel(panel, c, change) {
 }
 function seasonPanel(p, c, change) {
   p.innerHTML =
-    "<h2>Solo · V1.1</h2><p>11 m square · X right, Y up. A is the outer start, B the inner start. Each robot uses a different zone.</p>";
+    "<h2>Match setup</h2><p>Choose a team, robot and starting zone. Use A for the outer start or B for the inner start.</p>";
   for (let [k, title, values] of [
     ["team", "Team", ["Red", "Blue"]],
     ["role", "Robot", ["TR", "BR"]],
-    ["zone", "Start", ["A", "B", "Retry", "Study"]],
+    ["zone", "Start zone", ["A", "B", "Retry", "Study"]],
   ]) {
     if (typeof k !== "string" || typeof title !== "string") continue;
     let label = document.createElement("label"),
@@ -128,7 +128,7 @@ function seasonPanel(p, c, change) {
     (c.role === "TR"
       ? "Transporter · Ground and transfer only. Carry up to three blocks."
       : "Builder · Automatic only. Ground contact for ascent or retry only. Carry up to two blocks. L1 retry requires prior full entry.") +
-    "</p><h3>Starting envelope · m</h3><p>Include sensors and mechanisms. Separate from wheel geometry. Selecting BR or Retry loads an example route. Undo restores your edits. Study allows free placement without export.</p>";
+    "</p><h3>Starting envelope · m</h3><p>Include sensors and mechanisms. Set wheel geometry in Robot.</p>";
   for (let [k, title] of [
     ["bodyL", "Length"],
     ["bodyW", "Width"],
@@ -144,10 +144,10 @@ function seasonPanel(p, c, change) {
     row.append(n);
     info.append(row);
   }
-  let details = document.createElement("div");
+  let details = document.createElement("details");
   info.append(details);
   details.innerHTML =
-    "<p>Start ≤700 mm per side. Extended ≤1400 × 1000 × 1200 mm. Combined ≤60 kg. Match 180 s after 60 s setup.</p><p>Earth · 350 mm, 600 g, 20/team. Sky · 200 mm, 220 g, 12 shared. Block mass ±20%, nominal dimensions ±5%. Mustika · V300W, direct handover alone after mandate.</p><p>Setup and planning only. Verify every climb, moving object, full extension and referee decision independently.</p>";
+    "<summary>Match limits and setup notes</summary><p>BR and Retry load example routes. Undo restores your edits. Study allows placement without export. Each robot needs a separate start.</p><p>Start ≤700 mm per side. Extended ≤1400 × 1000 × 1200 mm. Combined ≤60 kg. Match 180 s after 60 s setup.</p><p>Earth · 350 mm, 600 g, 20/team. Sky · 200 mm, 220 g, 12 shared. Block mass ±20%, nominal dimensions ±5%. Mustika · V300W, direct handover alone after mandate.</p><p>Setup and planning only. Verify every climb, moving object, full extension and referee decision independently.</p>";
 }
 function rulesPanel(p) {
   p.innerHTML =

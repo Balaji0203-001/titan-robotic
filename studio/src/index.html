@@ -1,12 +1,34 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoboPath Studio</title><style>/*STYLE*/</style>
-<header><b><svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 23C4 0 24 28 24 5" stroke="#88efcb" stroke-width="3" fill="none"/><circle cx="4" cy="23" r="3" fill="white"/><circle cx="24" cy="5" r="3" fill="white"/></svg> RoboPath <span>Studio</span></b><div id="status">● Offline</div><button id="connect">Connect USB</button><button id="stop">Bench stop</button></header>
-<main><section class="row"><div><small id="session">ABU ROBOCON 2027 &nbsp; / &nbsp; SOLO · V1.1</small><h1 id="title">Route workspace</h1></div><div class="buttons"><button id="preset">Reset Solo</button><button id="load">Open</button><button id="save">Save JSON</button><button id="export" class="primary">Export .ino ↓</button></div></section>
-<nav id="tabs"></nav><div id="warning" role="alert"></div>
-<div class="layout"><div class="card"><section class="row toolbar"><b id="dimension"></b><div><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></div></section>
-<div id="audit"></div><svg id="arena" aria-label="Path editor"></svg>
-<div id="location"></div><section class="row player"><button id="play" class="primary">▶ Play</button><input id="time" type="range" value="0" min="0" max="1000" aria-label="Playback time"><output id="elapsed"></output></section>
-<div class="legend"><span>● Planned</span><span>● Simulated</span><span id="speed"></span></div><svg id="graph" viewBox="0 0 600 72" aria-label="Velocity chart"></svg></div>
-<aside class="card"><div id="metrics"></div><div id="panel"></div></aside></div>
-<footer>Offline model · Field origin at lower left · Distances in metres · No physical validation</footer></main>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c111a">
+<title>RoboPath Studio · Titan Robotics</title>
+<style>/*STYLE*/</style>
+<header>
+  <div class="brand"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#62edbf"/><path d="M9 25C9 7 27 29 27 11" stroke="#101e21" stroke-width="3" fill="none"/><g fill="#0c1c20"><circle cx="9" cy="25" r="3.4"/><circle cx="27" cy="11" r="3.4"/></g></svg>RoboPath <span>Studio</span></div>
+  <div class="project"><small id="session"></small><h1 id="title">Route workspace</h1></div>
+  <div class="actions"><button id="load" data-icon="folder">Open</button><button id="save" data-icon="save" title="Save project as JSON">Save</button><button id="export" data-icon="download" class="primary">Export .ino</button></div>
+</header>
+<main>
+<div class="rail"><button id="backField" aria-label="Back to field">↑ Field</button><nav id="tabs" aria-label="Workspace"></nav><button id="preset" title="Restore the example project">Reset Solo</button></div>
+<div class="workspace">
+<div class="connection"><span id="status">● Offline</span><button id="connect">Connect USB</button><button id="stop">Bench stop</button></div>
+<div id="warning" role="alert"></div>
+<div class="layout">
+<div class="card field">
+  <section class="row toolbar"><div><strong>Field view</strong><span id="dimension"></span></div><div class="buttons"><button id="undo" data-icon="undo" aria-label="Undo" title="Undo"></button><button id="redo" data-icon="redo" aria-label="Redo" title="Redo"></button><button id="focus" data-icon="focus" aria-label="Focus route" title="Focus route" aria-pressed="false"></button></div></section>
+  <div class="canvas"><svg id="arena" aria-label="Path editor"></svg></div>
+  <div class="readout"><div id="location"></div><span id="speed"></span></div>
+  <section class="row player"><button id="play" class="primary">▶ Play</button><input id="time" type="range" value="0" min="0" max="1000" aria-label="Playback time"><output id="elapsed"></output></section>
+  <div class="legend"><b>Velocity</b><span>Planned</span><span>Simulated</span></div>
+  <svg id="graph" viewBox="0 0 600 72" preserveAspectRatio="none" aria-label="Velocity chart"></svg>
+</div>
+<aside><div class="card overview"><div id="metrics"></div><div id="audit"></div></div>
+<div id="panel" class="card"></div></aside>
+</div>
+<footer>Simulation only · Origin at lower left · Verify clearances on the actual field</footer>
+</div>
+</main>
 <input hidden type="file" accept=".json" id="json"><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="photo">
 <script>/*APP*/</script></html>
