@@ -7,7 +7,7 @@ EXAMPLES, not calibrated robot values.
 
 ## Optical encoder quick check · Mega 2560
 
-Disconnect motor power. In Arduino IDE install RoboPath 0.3.1 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
+Disconnect motor power. In Arduino IDE install RoboPath 0.4.0 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
 
 | Tracking wheel | White A | Green B |
 |---|---|---|
@@ -17,7 +17,7 @@ Disconnect motor power. In Arduino IDE install RoboPath 0.3.1 and open **File �
 Both inputs use pull-ups. Verify power, signal voltage and wire colours against your specific encoder label. Reserve D18/D19 for the encoder and leave Serial1 disabled. The MPU6050 uses D20/D21. The two encoders measure free tracking wheels, not motor RPM.
 
 1. Send Z with both wheels stationary. Rotate only the forward shaft one complete turn. Expect approximately +800 or −800 in the first column and zero in the second. Return to the mark in reverse and check that the count returns near zero. Repeat with the left wheel using the second column.
-2. The decoder counts A rising and B rising, so 400 pulses per channel give 800 ticks per direct shaft revolution. Enter **400** for PPR. If the wheel is geared, account for shaft turns per wheel revolution. A 50 mm direct-drive tracking wheel should report about 157.1 mm per revolution.
+2. The decoder counts A rising and B rising, so 400 pulses per channel give 800 ticks per direct shaft revolution. Enter **400** for PPR. If the wheel is geared, account for shaft turns per wheel revolution. A 60 mm direct-drive tracking wheel should report about 188.5 mm per revolution.
 3. In **Tuning → Localization**, choose **2 pods + MPU6050** and **Optical ×2**. Older JSON files default to Legacy ×1. Change both PPR fields to 400 and enter the actual pod diameters. Export and upload ChassisTune again. Close Serial Monitor before connecting USB.
 4. Push the robot forward and then left separately. If the reported travel is negative, use Reverse forward or Reverse left in Studio, or the corresponding REVERSE setting in TeamCode. Raw ticks remain uncorrected. If the wrong column moves, check the wheel assignments. Stop and investigate intermittent or missing counts before powered tests.
 
@@ -53,7 +53,9 @@ Tuning prints live CSV at 5Hz: mode, pose, velocity, path progress, raw forward 
 ticks, fault code and scheduler overruns. It does NOT independently know
 ground-truth motion. Measure real distance/angle, compare repeated trials,
 then edit Constants.h and reflash. Use [ and ] for heading and { and } for position while disarmed. W saves
-and E loads EEPROM gain records. EEPROM does not store geometry.
+and E reloads EEPROM gain records. Valid saved gains override defaults on boot. EEPROM does not store geometry or the calibration profile. Mode 0 also reports fault changes.
+
+Keep still for two seconds at boot. A nonzero GYRO_BIAS_DPS overrides automatic stationary calibration. After reviewing AutoTune results, enter the scale, feedforward and braking fields of the same names in Constants.h. Use reactionDelay for delay and HEADING_GAIN for heading. Studio exports ChassisTune with applied settings directly. TeamCode uses its own Constants.h and ASCII commands.
 
 Arduino CLI build from repository root:
 arduino-cli compile -b arduino:avr:mega --library firmware/Arduino/RoboPath TeamCode

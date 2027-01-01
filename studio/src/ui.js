@@ -407,10 +407,10 @@ function panel() {
   }
   if (tab === "Guide")
     p.innerHTML +=
-      "<ol><li>Install RoboPath.zip through Arduino IDE. Select Mega 2560.</li><li>Measure geometry and wheel RPM at the configured PWM cap. Verify direction and counts on a stand.</li><li>Set arena dimensions, edit your route and inspect playback. Check clearance independently.</li><li>Review the exported sketch and wiring guide. Use an independent power cutoff and NC stop input D34 to ground.</li><li>Studio uses the bridge USB port. Generated sketches accept A on the separate Mega USB console to start once and ! to stop. Never rely on wireless stop alone.</li></ol>";
+      "<ol><li>Install RoboPath-0.4.0.zip through Arduino IDE. Select Mega 2560.</li><li>Measure geometry and wheel RPM at the configured PWM cap. Verify direction and counts on a stand.</li><li>Set arena dimensions, edit your route and inspect playback. Check clearance independently.</li><li>Review the exported sketch and wiring guide. Use an independent power cutoff and NC stop input D34 to ground.</li><li>Studio uses the bridge USB port. Generated sketches accept A on the separate Mega USB console to start once and ! to stop. Never rely on wireless stop alone.</li></ol>";
   if (c.solo && tab === "Guide")
     p.innerHTML =
-      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.3.1 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
+      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.4.0 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
   if (c.solo && tab === "Telemetry")
     p.innerHTML =
       "<p>Bench link unavailable in the Solo profile. Rule 11 restricts communication. Rule 12.2 prohibits a remote emergency stop.</p>";
@@ -796,7 +796,7 @@ setInterval(
 );
 let serialBusy = false;
 bind("connect", async () => {
-  if (c.solo && tab !== "Tuning" && !$("liveUsb")) return;
+  if (c.solo && tab !== "Tuning" && tab!=="AutoTune" && !$("liveUsb")) return;
   if (socket) return warn("Disconnect relay first");
   if (reader) {
     await reader.cancel();

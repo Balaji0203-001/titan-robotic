@@ -306,6 +306,7 @@ public:
     stop();
     safety.armed = false;
   }
+  void sensorFailure() { fail(SENSOR); }
   void emergencyStop() { fail(ESTOP); }
   void pause() {
     if (active) {
@@ -454,11 +455,8 @@ public:
       }
     }
     Pose mix = command;
-#if defined(__AVR_ATmega2560__)
-    if (pods && !wheelFeedback && pods->parallel.mode == 2)
-      optical::begin(parallelCount, sideCount);
-#endif
-    if (pods && !wheelFeedback && pods->parallel.mode == 1) {
+    // Tracking wheels measure chassis motion, independent of edge count.
+    if (pods && !wheelFeedback) {
       mix.x *= cal.forwardFF;
       mix.y *= cal.leftFF;
       mix.h *= cal.turnFF;

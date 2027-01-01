@@ -26,7 +26,7 @@ function clearBench() {
   baseline = null;
   trail = [];
 }
-async function benchWrite(id) {
+async function benchWrite(id, level = 100) {
   if (!port?.writable || port.writable.locked || !latest) return;
   const w = port.writable.getWriter();
   try {
@@ -36,7 +36,12 @@ async function benchWrite(id) {
         serialSeq++ & 255,
         id === 34
           ? new Uint8Array(0)
-          : new Uint8Array([trialTag & 255, trialTag >> 8, requested]),
+          : new Uint8Array([
+              trialTag & 255,
+              trialTag >> 8,
+              requested,
+              ...(id === 32 && level !== 100 ? [level] : []),
+            ]),
       ),
     );
   } catch (e) {
@@ -53,7 +58,7 @@ function cancelTrial() {
 setInterval(() => {
   if (requested) {
     if (
-      tab !== "Tuning" ||
+      (tab !== "Tuning" && tab !== "AutoTune") ||
       !matched() ||
       trialTag !== fingerprint(c) ||
       document.hidden ||
@@ -69,7 +74,10 @@ document.addEventListener("visibilitychange", () => {
 });
 function onBench(b) {
   let row = parseBench(b);
-  if (mark && !alive()) mark = null;
+  if (!alive() || row.bits & 63 || row.phase === 1 || row.phase === 2) {
+    mark = null;
+    if (tab === "AutoTune") autoStart = null;
+  }
   seen = Date.now();
   if (latest && (row.ms < latest.ms || latest.tag !== row.tag)) {
     cancelTrial();
@@ -471,7 +479,7 @@ function tunePanel(p, inputs) {
           )
             throw Error("The pods moved. Repeat stationary test.");
           c.bias = +(
-            c.bias +
+            (c.bias || latest.ticks[2] / 1e6) +
             ((deltaPose()[2] * 1000) / (latest.ms - baseline.ms) / c.yawScale) *
               (c.podMask & 4 ? -1 : 1)
           ).toFixed(5);

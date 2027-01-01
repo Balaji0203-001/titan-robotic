@@ -32,17 +32,33 @@ void setup(){
  pods.headingSign=Quickstart::REVERSE_YAW?-1:1;
  imu.address=Quickstart::IMU_ADDRESS;
  imu.bias=Quickstart::GYRO_BIAS_DPS*rp::deg;
- if(!imu.begin()||!pods.begin(imu)){Serial.println(F("MPU6050 error. Check I2C."));return;}
- robotReady=robot.begin(buildRobotConfig(),rp::Calibration(),&pods,false);
+ Serial.println(F("Keep still for gyro check (2 seconds)"));
+ if(!imu.beginStationary()||!pods.begin(imu)){Serial.println(F("MPU6050 error. Hold still, check I2C and reset."));return;}
+ robotReady=robot.begin(buildRobotConfig(),buildCalibration(),&pods,false);
  if(robotReady) robotReady=robot.useStopPin(Quickstart::STOP_PIN);
  if(!robotReady){Serial.println(F("CONFIG ERROR: check pins/board"));return;}
  robot.tuning=buildTuning();
+ Serial.println(robot.loadTuning()?F("Saved EEPROM gains loaded"):F("Using Constants.h gains"));
  printCommands();
  if(!robot.interlock()) Serial.println(F("NC INTERLOCK OPEN - cannot arm"));
 }
 void loop(){
  if(!robotReady)return;
  robot.update();
+ static rp::Fault lastFault=rp::OK;
+ if(robot.fault()!=lastFault){
+  lastFault=robot.fault();
+  Serial.print(F("Fault ")); Serial.print(int(lastFault));
+  switch(lastFault){
+   case rp::OK: Serial.println(F(" cleared"));break;
+   case rp::SENSOR: Serial.println(F(" tracking or gyro"));break;
+   case rp::ESTOP: Serial.println(F(" emergency stop / D34"));break;
+   case rp::ENCODER: Serial.println(F(" encoder"));break;
+   case rp::TIMEOUT: Serial.println(F(" timeout"));break;
+   case rp::OVERRUN: Serial.println(F(" loop overrun"));break;
+   default: Serial.println(F(" see core/Base.h"));
+  }
+ }
  for(uint8_t i=0;i<12&&Serial.available();i++){
   char key=char(Serial.read());
   if(key=='\r'||key=='\n'||key==' ')continue;

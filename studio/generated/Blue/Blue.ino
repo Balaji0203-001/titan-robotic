@@ -43,7 +43,7 @@ void setup(){
  pods.parallel.reverse=false; pods.perpendicular.reverse=false;
  pods.headingSign=1; pods.parallelY=0/1000.0f; pods.lateralX=0/1000.0f;
  imu.address=0x68; imu.bias=0*rp::deg;
- if(!imu.begin()||!pods.begin(imu)){robot.emergencyStop();return;}
+ if(!imu.beginStationary()||!pods.begin(imu)){robot.sensorFailure();return;}
  if(!robot.begin(c,profile,&pods,false)||!robot.useStopPin(34))return;
  // Optical x2. Forward A/B D3/D2, left A/B D19/D18. Reserve UART1.
  robot.tuning.position=2;

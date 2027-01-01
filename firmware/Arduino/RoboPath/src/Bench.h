@@ -8,6 +8,8 @@ struct Bench {
   Frame in, out;
   uint32_t heartbeat = 0, selected = 0, began = 0, last = 0;
   uint16_t tag = 0;
+  int32_t biasMicroDps = 0;
+  uint8_t level = 100;
   uint8_t mode = 0, phase = 0, seq = 0;
   bool ready = false, released = false;
   Pose origin, previous;
@@ -18,11 +20,12 @@ struct Bench {
     phase = result;
     released = false;
   }
-  bool choose(RoboRobot &r, uint8_t test, bool held, uint32_t now, bool route) {
-    if (!ready || held || r.armed() || r.fault() != OK || !r.interlock() ||
+  bool choose(RoboRobot &r, uint8_t test, bool held, uint32_t now, bool route, uint8_t power = 100) {
+    if (phase==1 || phase==2 || (power!=100 && (test<5 || test>7 || (power!=60 && power!=80))) || !ready || held || r.armed() || r.fault() != OK || !r.interlock() ||
         !test || test > 8 || (test <= 4 && test > r.cfg.n) ||
         (test == 8 && !route))
       return false;
+    level = power;
     mode = test;
     phase = 1;
     released = false;
@@ -115,7 +118,7 @@ struct Bench {
       return;
     }
     if (!r.manual(Pose(mode == 5 ? .18f : 0, mode == 6 ? .18f : 0,
-                       mode == 7 ? .4f : 0)))
+                       mode == 7 ? .4f : 0), false, level/100.f))
       finish(r, 4);
   }
 #ifdef __AVR__
@@ -140,12 +143,12 @@ struct Bench {
           finish(r, 4);
           continue;
         }
-        if (b[3] != 3 || b[4] != uint8_t(tag) || b[5] != uint8_t(tag >> 8))
+        if ((b[3] != 3 && !(b[1]==32 && b[3]==4)) || b[4] != uint8_t(tag) || b[5] != uint8_t(tag >> 8))
           continue;
         if (b[1] == 33 && b[6] == mode)
           heartbeat = now;
         if (b[1] == 32)
-          choose(r, b[6], held, now, route.count > 0);
+          choose(r, b[6], held, now, route.count > 0, b[3]==4 ? b[7] : 100);
       }
     tick(r, route, start, now, held);
     if (now - last < 40 || Serial.availableForWrite() < 54)
@@ -160,6 +163,7 @@ struct Bench {
       memset(data + 4, 0, 16);
       memcpy(data + 4, &r.podA, 4);
       memcpy(data + 8, &r.podB, 4);
+      memcpy(data + 12, &biasMicroDps, 4);
     }
     Pose q = r.getPose(), v = r.getVelocity();
     float values[] = {q.x, q.y, q.h, v.x, v.y, v.h};

@@ -15,8 +15,11 @@ int main() {
   gate.tick(r, route, t, true, false, false);
   assert(!r.armed());
   gate.tick(r, route, t, false, false, false);
+  gate.tick(r, route, t, true, true, false);
+  assert(gate.refused && !r.armed());
+  gate.tick(r, route, t, false, false, false);
   gate.tick(r, route, t, true, false, false);
-  assert(r.isBusy());
+  assert(r.isBusy() && !gate.refused);
   gate.tick(r, route, t + 10, true, true, false);
   assert(gate.frozen);
   gate.tick(r, route, t + 20, true, false, true);

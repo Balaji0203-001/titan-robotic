@@ -370,7 +370,7 @@ function generate(c, bench = false) {
         "; imu.bias=" +
         c.bias +
         "*rp::deg;",
-      " if(!imu.begin()||!pods.begin(imu)){robot.emergencyStop();" +
+      " if(!imu.beginStationary()||!pods.begin(imu)){robot.sensorFailure();" +
         (bench ? "bench.begin(" + fingerprint(c) + ");" : "") +
         "return;}",
       " if(!robot.begin(c,profile,&pods," +
@@ -401,6 +401,9 @@ function generate(c, bench = false) {
         "void setup(){",
       ]
         .concat(body, [
+          ...(c.pods
+            ? [" bench.biasMicroDps=roundf(imu.bias/rp::deg*1e6f);"]
+            : []),
           " bench.begin(" + fingerprint(c) + ");",
           "}",
           "void loop(){bench.update(robot,route,Pose(" +

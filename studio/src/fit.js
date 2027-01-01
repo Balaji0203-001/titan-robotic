@@ -71,6 +71,7 @@ const calNames = Object.keys(defaults)
   .concat(["forwardFF", "leftFF", "turnFF"]);
 function fingerprint(c) {
   const v = [
+    "0.4.0",
     c.drive,
     ...Object.keys(fields).map((k) => c[k]),
     c.points,
@@ -140,12 +141,17 @@ function fitLog(rows) {
   if (
     rows
       .slice(rows.indexOf(a))
-      .some((r, j) => j && r.ms - rows[rows.indexOf(a) + j - 1].ms > 100)
+      .some(
+        (r, j) =>
+          j &&
+          (r.ms <= rows[rows.indexOf(a) + j - 1].ms ||
+            r.ms - rows[rows.indexOf(a) + j - 1].ms > 100),
+      )
   )
     throw Error("Telemetry gap. Repeat the trial.");
   let speed = ((last.pose[axis] - a.pose[axis]) * 1000) / (last.ms - a.ms);
   let drift = after.at(-1).pose[axis] - after[0].pose[axis];
-  if (speed < 0.04 || drift < 0.003)
+  if (!Number.isFinite(speed + drift) || speed < 0.04 || drift < 0.003)
     throw Error("Insufficient speed or drift. Enter measured values manually.");
   return { speed, drift };
 }
@@ -163,4 +169,33 @@ function podOffsets(c, da, db, degrees) {
     ((c.podMask & 2 ? -1 : 1) * db * c.sideD * Math.PI * c.leftScale) /
       (c.podS * podFactor(c) * h),
   ].map((x) => +x.toFixed(2));
+}
+// Fit coast minus command latency to speed squared, through the origin.
+// These are effective coast rates, not active reverse-braking coefficients.
+function fitSeries(runs, delay) {
+  if (runs.length !== 3) throw Error("Finish all three speeds.");
+  let xx = 0,
+    xy = 0;
+  const samples = runs.map(({ speed, drift }, i) => {
+    const x = speed * speed,
+      y = drift - delay * speed;
+    if (
+      !(speed > 0 && y > 0 && Number.isFinite(x + y)) ||
+      (i && speed < runs[i - 1].speed * 1.05)
+    )
+      throw Error(
+        "Speeds must increase and drift must exceed delay travel. Check traction and repeat.",
+      );
+    xx += x * x;
+    xy += x * y;
+    return { x, y };
+  });
+  const rate = xx / (2 * xy);
+  if (
+    samples.some(
+      ({ x, y }) => Math.abs(x / (2 * rate) - y) > Math.max(0.003, 0.35 * y),
+    )
+  )
+    throw Error("Runs disagree. Check wheel slip and repeat this axis.");
+  return +rate.toFixed(4);
 }

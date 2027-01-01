@@ -30,6 +30,23 @@ struct MPU6050 : IMU {
     delay(100); // Sensor startup only, before any actuator is enabled.
     return true;
   }
+  // At boot, before enabling outputs. A nonzero measured override skips fitting.
+  bool beginStationary() {
+    if (!begin()) return false;
+    if (bias != 0) return isfinite(bias);
+    float mean=0, sum=0;
+    for (int i=1;i<=250;i++) {
+      float yaw, rate;
+      delay(8);
+      if (!sample(0,yaw,rate) || fabsf(rate)>5*deg) return false;
+      float d=rate-mean;
+      mean+=d/i;
+      sum+=d*(rate-mean);
+    }
+    if (sum/249 > .25f*deg*deg) return false;
+    bias=mean;
+    return true;
+  }
   bool sample(float dt, float &yaw, float &rate) override {
     Wire.beginTransmission(address);
     Wire.write(0x47);

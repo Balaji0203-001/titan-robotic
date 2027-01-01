@@ -8,7 +8,7 @@ Source baseline is the supplied ABU Robocon 2027 Rulebook V1.1, Redline V1.1 and
 2. Measure actual wheel geometry and enter it under Robot in metres. Use Solo for the full starting envelope, including protrusions. Defaults are illustrative. The footprint is centered on the tracked pose and remains rectangular and fixed throughout the route. Path coordinates use metres internally and mm in the numerical editor. Set heading in degrees from +X, positive CCW.
 3. Paths supports five connected segments. Keep each estimated segment below 20 seconds. The trace compares nominal and simulated positions. Speed, braking, heading lag and slip require validation. To plan on a surveyed image, switch to Custom bench field. Custom mode disables competition checks and retains the older serial examples. Never use those controls in a match.
 4. Check each flag before exporting. A green line indicates no conflict found at sampled poses. It does not prove a safe or legal trajectory. The simulator checks oriented rectangles at both planned and modeled positions with planned heading. It checks field edges, dividers, opponent territory, initial Sky footprints, occupied building spots entered in Score, pillars, starts and selected level transitions. No continuous collision proof, robot-to-robot prediction, payload sweep, actual Earth layout or changing mechanism projection. The conservative export policy blocks stairs, ramps and L2 until hardware-specific transitions are available. These are software restrictions. The rules allow some of these maneuvers.
-5. Review the generated sketch with power isolated. Use the matching 0.3.1 library. Do not mix branch-specific pin assignments. The generated code is a drive-only demonstration. It uses no serial commands, radio stack or TR–BR link. The old ESP32 bridge and all legacy examples are bench tools.
+5. Review the generated sketch with power isolated. Use the matching 0.4.0 library. Do not mix branch-specific pin assignments. The generated code is a drive-only demonstration. It uses no serial commands, radio stack or TR–BR link. The old ESP32 bridge and all legacy examples are bench tools.
 6. Score is an offline practice ledger. Select correct layers bottom up and record valid transfers by physical ID once. Editing earlier entries is a manual correction. Use Undo to reverse mistaken entries, especially if they unlocked the permanent mandate. Lowercase Sky retains its previous credit after a neutral flip. Visible-color tie count excludes it. The ledger trusts operator observations of releases, validity, contact, timing and stable first enshrinement. It cannot adjudicate violations. Save JSON to preserve the ledger, route and settings.
 
 ## Drawing register
@@ -37,3 +37,16 @@ Origin at the lower left of Appendix Fig. 3.1, +X right, +Y up. All coordinates 
 Use default Mega pins in WIRING.md. Reserve D30 for a local momentary start to ground, D31 for freeze feedback (open/high requests freeze), D32 for a separate resume pulse to ground and D34 for NC feedback from the independent hardwired STOP. Inputs are pull-ups. Use verified isolated or logic-compatible interfaces. Keep motor power physically disconnected during commissioning. The generated sketch accepts a new start press after release. Boot with start held cannot launch. Freeze zeros drive commands. Closing D31 alone cannot resume. Release D32 and apply a fresh pulse only with referee authorization. The physical cutoff must remove hazardous energy independently of firmware. D34 is feedback only.
 
 The inputs do not implement the mandatory remote receiver. BR needs a tested permitted receiver for Freeze/Resume and a hardware design that pauses all actuators, including every mechanism. D31 alone cannot provide this guarantee. The route timer starts on accepted start and includes freezes. It is a backup only. A late start needs a reduced time budget. Match end remains the actual buzzer. Retry sketch defaults to zero time and will not arm. A proper retry design must preserve elapsed match time and validate restart eligibility. No physical device was tested.
+
+## Mega status LED
+
+Reserve the built-in D13 LED. Steady light means armed. While idle the LED is off. Count short pulses in each two-second group.
+
+| Pulses | Check |
+|---|---|
+| 1 | Freeze active or D34 open |
+| 2 | Start refused. Release D30, check freeze, resume, time budget and D34 |
+| 3 | Sensor error. Isolate power, check the MPU6050 and tracking system, then restart while stationary |
+| 4 | Other latched fault. Isolate power and diagnose before retrying |
+
+Use a separate tested cutoff. These diagnostic indicators do not replace a stop circuit or a competition freeze receiver.

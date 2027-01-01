@@ -8,8 +8,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: scripts/test.sh
       - run: cd studio && npm ci && npm run check && npm run lint && npm test
+      - run: scripts/test.sh
+      - name: Check dashboard and USB simulations
+        working-directory: studio
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python smoke.py
+          python portal_test.py
+          python tuning_test.py
+          python autotune_test.py
       - uses: arduino/setup-arduino-cli@v2
       - run: arduino-cli core update-index && arduino-cli core install arduino:avr && scripts/mega.sh
       - run: pip install platformio websockets==16.0 && python tools/test_relay.py

@@ -1,0 +1,252 @@
+.aWrap {
+  width: min(1180px, 92%);
+  margin: auto;
+  padding: 34px 0 55px;
+}
+.aWrap small,
+.aFlow b {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+.aWrap h1 {
+  font-size: 40px;
+  line-height: 1.15;
+  letter-spacing: -0.055em;
+  margin: 6px 0;
+}
+.aWrap h2 {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 26px 0 12px;
+}
+.aWrap p {
+  font-size: 15px;
+  line-height: 1.62;
+  color: #b6c1d2;
+  margin: 12px 0 20px;
+}
+.aWrap button {
+  min-height: 40px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-weight: 550;
+}
+.aHead,
+.aRow,
+.aFoot {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.aHead,
+.aFoot {
+  justify-content: space-between;
+}
+.aFlow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 24px 0 18px;
+}
+.aFlow button {
+  background: #141a23;
+  text-align: left;
+  padding: 17px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 15px;
+}
+.aFlow b {
+  color: #91a3ba;
+}
+.aFlow button[aria-current="true"],
+.aRow button[aria-pressed="true"] {
+  background: #15332f;
+  border-color: #459980;
+  color: #92ffdb;
+}
+.aFlow button[aria-current="true"] b,
+.aWrap .online,
+#portal .aWrap a {
+  color: var(--accent);
+}
+.aGrid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.aCard {
+  border: 1px solid #2a3343;
+  background: #121721;
+  border-radius: 18px;
+  padding: clamp(16px, 2vw, 30px);
+  min-width: 0;
+}
+.aSide {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.aCheck {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  border: 1px solid #614e35;
+  background: #29231f;
+  color: #ffe2aa;
+  padding: 15px;
+  border-radius: 10px;
+  margin: 20px 0;
+}
+.aCheck input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+#aAbort {
+  color: #ffaea7;
+  background: #3d252b;
+  border-color: #67393e;
+}
+#aResult:not(:empty),
+#aHint {
+  padding: 14px 16px;
+  background: #1a2431;
+  border-radius: 10px;
+  color: #dce9f7;
+  line-height: 1.6;
+}
+#aResult:not(:empty),
+#aInspect,
+.aWrap table {
+  margin: 16px 0;
+}
+.aRuns,
+#aMeters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.aRuns div,
+#aMeters div {
+  padding: 11px 9px;
+  border: 1px solid #293344;
+  background: #0c1018;
+  border-radius: 9px;
+  color: #aab9cc;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#aMeters strong,
+.aRuns span {
+  display: block;
+  font: 600 19px var(--mono);
+  margin-top: 7px;
+  color: #f6f8ff;
+}
+.aRuns span {
+  font-size: 14px;
+}
+.aRuns .now {
+  border-color: var(--accent);
+}
+#aGraph {
+  width: 100%;
+  display: block;
+}
+.aWrap #aCaption,
+#aState {
+  font: 13px var(--mono);
+  color: #adbdcf;
+}
+.aFoot {
+  margin: 20px 0;
+}
+.aWrap .go {
+  background: var(--accent);
+  color: #081916;
+}
+.aWrap table {
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
+.aWrap td {
+  border-bottom: 1px solid #2b3442;
+  padding: 9px 0;
+}
+@media (max-width: 900px) {
+  .aGrid {
+    grid-template-columns: 1fr;
+  }
+  .aFlow {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .aFlow button {
+    font-size: 13px;
+    padding: 9px;
+    gap: 7px;
+  }
+  .aWrap h1 {
+    font-size: 32px;
+  }
+}
+@media (max-width: 570px) {
+  .topBar > div a:nth-child(2) {
+    display: none;
+  }
+  .aWrap {
+    padding-top: 20px;
+  }
+  .aWrap button {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .aFlow b {
+    display: none;
+  }
+  .aRow {
+    gap: 7px;
+  }
+  #aMeters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .aWrap h2 {
+    font-size: 24px;
+  }
+  .aWrap table {
+    font-size: 12px;
+  }
+}
+#aFirst {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  background: #15272a;
+  border-radius: 4px 12px 12px 4px;
+  line-height: 1.6;
+}
+.aWrap td small {
+  display: block;
+  margin-top: 3px;
+  color: #a3b2c3;
+  letter-spacing: 0;
+}
+.aWrap table {
+  overflow-wrap: anywhere;
+  table-layout: fixed;
+}
+.aWrap th:first-child {
+  width: 46%;
+}
+.aWrap #guideError {
+  color: #ffb196;
+}

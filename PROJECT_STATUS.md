@@ -1,3 +1,21 @@
+# RoboPath 0.4.0 verification
+
+The target is a Mega 2560 with two optical tracking wheels and an MPU6050. No physical robot was attached. Build sizes below are from Arduino AVR Boards 1.8.6 and do not include stack usage.
+
+| Sketch | Flash bytes | Static RAM bytes |
+|---|---:|---:|
+| ChassisTune example | 41,966 | 3,168 |
+| TeamCode | 44,802 | 2,265 |
+| StudioRun example | 37,002 | 2,825 |
+
+- All 31 Mega sketches compiled, including 25 examples, five generated sketches and TeamCode.
+- Twelve host C++ tests passed with undefined-behaviour checks. Optical feedforward regression compares non-unit wheel commands on each axis. Simulated replay ended at (4.5243 m, 1.2489 m) with fault 0 after 15.73 simulated seconds.
+- Studio type and lint checks, build assertions and four Chromium flows cover navigation, downloads, calibration, synthetic USB packets, abort, disconnected and mismatched profiles, three-speed fitting and mobile layouts. Relay tests use simulated traffic.
+
+Outstanding hardware checks include encoder count loss under load, startup bias, wheel polarity, actual braking, power cutoff, D30 release, D34 feedback, route accuracy and LED patterns. This is a chassis-only release. No external freeze receiver, full-machine shutdown, climbing or object manipulation has been commissioned. See [commissioning](docs/Mecanum-Tuning.md).
+
+## Historical results
+
 # RoboPath 0.3.0
 
 See [Mecanum tuning](docs/Mecanum-Tuning.md). The generated two-pod example is covered by tools/replay.py with simulated gyro, ideal wheel response with lag and quantized tracking counts. Bench and tracking tests cover trial gating and sensor handling. Browser tests use synthetic packets. No physical robot was connected. The following measurements are historical.

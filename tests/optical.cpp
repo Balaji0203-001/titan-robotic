@@ -15,6 +15,21 @@ int main() {
   cfg.setDriveType(MECANUM);
   RoboRobot robot;
   assert(robot.begin(cfg, Calibration(), &pods, false));
+  for (int axis=0;axis<3;axis++) {
+    float base[4]={};
+    for (int pass=0;pass<2;pass++) {
+      Calibration cal;
+      if (pass) cal.forwardFF=cal.leftFF=cal.turnFF=1.4f;
+      RoboRobot test;
+      assert(test.begin(cfg,cal,&pods,false) && test.arm());
+      assert(test.manual(Pose(axis==0?.1f:0,axis==1?.1f:0,axis==2?.2f:0)));
+      test.step(.01f,Pose());
+      for(int i=0;i<4;i++){
+        if (!pass) {base[i]=test.target[i];assert(fabs(base[i])>1e-5f);}
+        else assert(fabs(test.target[i]-base[i]*1.4f)<1e-5f);
+      }
+    }
+  }
   Counter &a = robot.parallelCount, &b = robot.sideCount;
   for (int i=0; i<400; ++i) {
     opticalRise(a,false,false); // B rises while A low

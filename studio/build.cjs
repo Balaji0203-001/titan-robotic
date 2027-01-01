@@ -37,7 +37,15 @@ if (fs.existsSync("src/ui.js")) {
   fs.writeFileSync(
     "dist/RoboPathStudio.html",
     read("index.html")
-      .replace("/*STYLE*/", () => read("style.css") + "\n" + read("portal.css"))
+      .replace(
+        "/*STYLE*/",
+        () =>
+          read("style.css") +
+          "\n" +
+          read("portal.css") +
+          "\n" +
+          read("auto.css"),
+      )
       .replace(
         "/*APP*/",
         () =>
@@ -58,6 +66,8 @@ if (fs.existsSync("src/ui.js")) {
           read("bench.js") +
           "\n" +
           read("ui.js") +
+          "\n" +
+          read("auto.js") +
           "\n" +
           read("portal.js"),
       ),
@@ -191,3 +201,17 @@ assert.equal(parseBench(frame(35, 0, packet)).mode, 5);
 if (process.argv.includes("--pages")) {
   fs.copyFileSync("dist/RoboPathStudio.html", "../index.html");
 }
+
+// A fit is only meaningful for increasing and consistent recorded speeds.
+const fitSeries = new Function(model + ";return fitSeries")();
+const samples = [0.09, 0.12, 0.15].map((speed) => ({
+  speed,
+  drift: speed * 0.04 + speed * speed,
+}));
+assert.equal(fitSeries(samples, 0.04), 0.5);
+assert.throws(() => fitSeries(samples.slice(0, 2), 0.04));
+assert.throws(() => fitSeries([...samples].reverse(), 0.04));
+assert.throws(() => fitSeries(samples, 0.5));
+assert.throws(() =>
+  fitSeries([samples[0], samples[1], { speed: 0.15, drift: 0.18 }], 0.04),
+);

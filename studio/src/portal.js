@@ -2,8 +2,8 @@
 const repoUrl = "https://github.com/Balaji0203-001/titan-robotic";
 const libUrl =
   location.protocol === "file:"
-    ? "https://balaji0203-001.github.io/titan-robotic/RoboPath-0.3.1.zip"
-    : "./RoboPath-0.3.1.zip";
+    ? "https://balaji0203-001.github.io/titan-robotic/RoboPath-0.4.0.zip"
+    : "./RoboPath-0.4.0.zip";
 const jump = (id, label) =>
   '<a class="go" href="#' + id + '">' + label + " <span>→</span></a>";
 const usbDownload =
@@ -19,7 +19,7 @@ const chapters = [
  <div class="hint">Use just <b>ChassisTune.ino</b> for this guide. The Mega sends its two tracking wheel counts and estimated pose over USB. You can leave TeamCode, PodCheck and StudioRun closed.</div>
  <h2>What do I do first?</h2>
  <ol><li>Check your Mega, two optical encoders and MPU6050 wiring.</li><li>Install the Arduino library and upload the practice sketch.</li><li>Connect USB, mark zero and push the robot by hand. Compare the result with a tape measure.</li></ol>
- ${jump("wiring", "Check the wiring")} <h2>Want to try a path without hardware?</h2><p>Open the <a href="#studio">visualizer</a> and press Play. The field and velocity chart show a simulation. Only <a href="#live">Live readings</a> uses measurements from your board in this guide.</p>`,
+ ${jump("wiring", "Check the wiring")} <h2>Want to try a path without hardware?</h2><p>Open the <a href="#studio">visualizer</a> and press Play. The field and velocity chart show a simulation. Use <a href="#autotune">AutoTune</a> for guided measurements with your board.</p>`,
   ],
   [
     "wiring",
@@ -35,9 +35,9 @@ const chapters = [
     "Installation",
     "Start here",
     `<p class="lead">One library, one sketch and one USB cable. Use desktop Chrome or Edge on the computer connected to the robot.</p>
- <h2>1. Install RoboPath</h2><p>In Arduino IDE choose <b>Sketch → Include Library → Add .ZIP Library</b> and select this ZIP without unpacking it. Skip this if 0.3.1 is already installed.</p>
- <a class="go" href="${libUrl}" download>RoboPath 0.3.1.zip ↓</a>
- <h2>2. Upload the practice sketch</h2><p>Keep the motors unpowered. The download uses the <a href="#constants">current settings</a>. Open it in Arduino IDE, accept the sketch folder, select <b>Arduino Mega 2560</b> and the Mega’s USB port, then upload.</p>${usbDownload}
+ <h2>1. Install RoboPath</h2><p>In Arduino IDE choose <b>Sketch → Include Library → Add .ZIP Library</b> and select this ZIP without unpacking it. Skip this if 0.4.0 is already installed.</p>
+ <a class="go" href="${libUrl}" download>RoboPath 0.4.0.zip ↓</a>
+ <h2>2. Upload the practice sketch</h2><p>Keep the motors unpowered and hold still for the first two seconds after every connection. A zero bias setting enables gyro calibration at startup. The download uses the <a href="#constants">current settings</a>. Open it in Arduino IDE, accept the sketch folder, select <b>Arduino Mega 2560</b> and the Mega’s USB port, then upload.</p>${usbDownload}
  <h2>3. Release the USB port</h2><p>Close Serial Monitor and Serial Plotter. The sketch sends binary data at 115200 baud, which can look like random characters in Serial Monitor. Use this page to read it.</p>${jump("live", "Read my robot")}`,
   ],
   ["live", "Live readings", "Start here", ""],
@@ -46,7 +46,7 @@ const chapters = [
     "Tuning overview",
     "Tuning",
     `<p class="lead">Work through the three tests in order. Check the source of each measurement before changing a setting.</p>
- <div class="steps">${[
+ ${jump("autotune", "Open AutoTune")} <div class="steps">${[
    [
      "drivetrain",
      "Drivetrain",
@@ -83,7 +83,7 @@ const chapters = [
     "Localization",
     "Tuning",
     `<p class="lead">Tell the robot how far it really moved. Keep motor power off and use the same floor as your practice run.</p>
- <ol><li>With a matching USB connection, select <b>Mark zero</b> in the localization controls. Keep still for at least five seconds. Apply stationary bias and re-upload.</li><li>Mark a 1,000 mm line. Choose Forward, mark zero and push straight along it. <b>Actual travel</b> is the tape reading. <b>Read USB</b> fills Reported travel from the robot.</li><li>If the sign is wrong, correct the corresponding reverse setting and repeat. Apply scale, re-upload and verify. Repeat for Left, then for a measured 90° counterclockwise turn.</li><li>Mark zero again. Rotate about the centre without sliding and choose <b>Fit rotation offsets</b>. Compare with your measured positions before keeping the result.</li></ol>
+ <ol><li>With a matching USB connection, select <b>Mark zero</b> in the localization controls. Keep still for at least five seconds. If yaw drifts after startup, apply stationary bias and re-upload. Set bias to zero to restore automatic startup calibration.</li><li>Mark a 1,000 mm line. Choose Forward, mark zero and push straight along it. <b>Actual travel</b> is the tape reading. <b>Read USB</b> fills Reported travel from the robot.</li><li>If the sign is wrong, correct the corresponding reverse setting and repeat. Apply scale, re-upload and verify. Repeat for Left, then for a measured 90° counterclockwise turn.</li><li>Mark zero again. Rotate about the centre without sliding and choose <b>Fit rotation offsets</b>. Compare with your measured positions before keeping the result.</li></ol>
  <div class="hint">For example, 1,000 mm on tape and 980 mm on USB gives a scale multiplier of 1.0204. The gyro gives relative yaw and can drift.</div>${jump("loc-tools", "Open localization controls")}`,
   ],
   [
@@ -131,7 +131,7 @@ function constantsView() {
       ["Pod diameters", c.podD + " / " + c.sideD + " mm"],
       ["Ticks per turn", c.podP * podFactor(c) + " / " + c.podS * podFactor(c)],
       ["Forward Y / left X", c.parallelY + " / " + c.lateralX + " mm"],
-      ["Gyro bias", c.bias + " °/s"],
+      ["Gyro bias", c.bias ? c.bias + " °/s" : "Auto at startup"],
     );
   return (
     '<p class="lead">Current project settings. These are inputs, not live measurements.</p><table>' +
@@ -319,7 +319,7 @@ function robotArt() {
 <g fill="#87a2b6"><circle cx="-40" cy="-68" r="3"/><circle cx="40" cy="-68" r="3"/><circle cx="-40" cy="68" r="3"/><circle cx="40" cy="68" r="3"/></g><rect x="-17" y="58" width="34" height="4" rx="2" fill="#62edbf"/></g></svg>`;
 }
 const brandLink = document.querySelector("#editor .brand").outerHTML;
-const topBar = `<div class="topBar">${brandLink}<div><a href="#start">Guide</a><a href="#live">Live readings</a><a href="#studio">Visualizer ↗</a><a class="repo" href="${repoUrl}" target="_blank" rel="noopener">GitHub ↗</a></div></div>`;
+const topBar = `<div class="topBar">${brandLink}<div><a href="#start">Guide</a><a href="#live">Live readings</a><a href="#studio">Visualizer ↗</a><a href="#autotune">AutoTune</a><a class="repo" href="${repoUrl}" target="_blank" rel="noopener">GitHub ↗</a></div></div>`;
 function homeView() {
   return (
     topBar +
@@ -340,9 +340,9 @@ function homeView() {
      "See encoder ticks, distance and heading over USB.",
    ],
    [
-     "tuning",
+     "autotune",
      "Tuning",
-     "Tuning",
+     "AutoTune",
      "Work through drivetrain, localization and braking.",
    ],
    [
@@ -466,6 +466,12 @@ function guideView(index) {
       .scrollIntoView({ inline: "center", block: "nearest" });
 }
 function navigateStudio() {
+  if (tab === "AutoTune") {
+    waiting = false;
+    shown = "";
+    capture = [];
+    testMode = stage === 2 ? 5 : 1;
+  }
   const id = location.hash.slice(1),
     tool = ["drive-tools", "loc-tools", "brake-tools"].indexOf(id),
     editor = id === "studio" || tool >= 0;
@@ -482,7 +488,11 @@ function navigateStudio() {
       : index < 0
         ? "Titan Robotics"
         : chapters[index][1]) + " · RoboPath Studio";
-  if (editor) {
+  if (id === "autotune") {
+    tab = "AutoTune";
+    document.title = "AutoTune · RoboPath";
+    autoPage();
+  } else if (editor) {
     tab = tool < 0 ? "Paths" : "Tuning";
     if (tool >= 0) {
       stage = tool;

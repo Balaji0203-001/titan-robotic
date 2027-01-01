@@ -4,6 +4,7 @@ namespace rp {
 // Drive-only. Start and resume are deliberate rising events, never boot levels.
 // Supply remaining time from the match clock when commissioning a retry.
 struct SoloInputs {
+  bool refused = false;
   bool started = false, frozen = false, ended = false;
   bool startReady = false, resumeReady = false;
   uint32_t epoch = 0;
@@ -17,6 +18,7 @@ struct SoloInputs {
       if (!start || !startReady)
         return;
       startReady = false;
+      refused = true;
       if (freeze || resume || budget == 0 || budget > 180000UL || !robot.arm())
         return;
       if (!robot.followPath(route)) {
@@ -24,6 +26,7 @@ struct SoloInputs {
         ended = true;
         return;
       }
+      refused = false;
       epoch = now;
       started = true;
     }
@@ -49,6 +52,8 @@ struct SoloInputs {
   }
 #ifdef __AVR__
   void begin() {
+    pinMode(LED_BUILTIN, OUTPUT);
+    digitalWrite(LED_BUILTIN, LOW);
     pinMode(30, INPUT_PULLUP);
     pinMode(31, INPUT_PULLUP);
     pinMode(32, INPUT_PULLUP);
@@ -58,6 +63,11 @@ struct SoloInputs {
     tick(r, route, millis(), digitalRead(30) == LOW, digitalRead(31) == HIGH,
          digitalRead(32) == LOW, budget);
     r.update();
+    // Short pulse groups every two seconds. A steady LED means active.
+    uint8_t code = r.fault()==SENSOR ? 3 : r.fault()!=OK ? 4 :
+                   refused ? 2 : (frozen || !r.interlock()) ? 1 : 0;
+    uint16_t t=millis()%2000;
+    digitalWrite(LED_BUILTIN, code ? (t<code*300 && t%300<140) : r.armed());
   }
 #endif
 };

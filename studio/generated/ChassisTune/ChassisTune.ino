@@ -38,7 +38,7 @@ void setup(){
  pods.parallel.reverse=false; pods.perpendicular.reverse=false;
  pods.headingSign=1; pods.parallelY=0/1000.0f; pods.lateralX=0/1000.0f;
  imu.address=0x68; imu.bias=0*rp::deg;
- if(!imu.begin()||!pods.begin(imu)){robot.emergencyStop();bench.begin(49823);return;}
+ if(!imu.beginStationary()||!pods.begin(imu)){robot.sensorFailure();bench.begin(41196);return;}
  if(!robot.begin(c,profile,&pods,false)||!robot.useStopPin(34))return;
  // Optical x2. Forward A/B D3/D2, left A/B D19/D18. Reserve UART1.
  robot.tuning.position=2;
@@ -53,6 +53,7 @@ void setup(){
  p.addBezier(Point(2.95,1.4),Point(3.55,1.4),Point(4.1,1.25),Point(4.52,1.25));
  p.setLinearHeading(0*rp::deg,0*rp::deg);
  if(!route.add(p)){robot.emergencyStop();return;}
- bench.begin(49823);
+ bench.biasMicroDps=roundf(imu.bias/rp::deg*1e6f);
+ bench.begin(41196);
 }
 void loop(){bench.update(robot,route,Pose(1.15,0.35,90*rp::deg));}

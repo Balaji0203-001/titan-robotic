@@ -27,3 +27,20 @@ inline rp::Tuning buildTuning(){
 
   return t;
 }
+inline rp::Calibration buildCalibration(){
+  rp::Calibration a;
+  a.forwardScale=Quickstart::forwardScale;
+  a.leftScale=Quickstart::leftScale;
+  a.yawScale=Quickstart::yawScale;
+  a.forwardFF=Quickstart::forwardFF;
+  a.leftFF=Quickstart::leftFF;
+  a.turnFF=Quickstart::turnFF;
+  a.forwardSpeed=Quickstart::forwardSpeed;
+  a.leftSpeed=Quickstart::leftSpeed;
+  a.forwardBrake=Quickstart::forwardBrake;
+  a.leftBrake=Quickstart::leftBrake;
+  a.turnBrake=Quickstart::turnBrake;
+  a.lateralKp=Quickstart::lateralKp;
+  a.delay=Quickstart::reactionDelay;
+  return a;
+}

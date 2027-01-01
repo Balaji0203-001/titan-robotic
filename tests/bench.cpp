@@ -21,7 +21,10 @@ int main() {
   b.ready = true;
   assert(!b.choose(r, 4, false, 0, false) && !b.choose(r, 5, true, 0, false) &&
          !b.choose(r, 8, false, 0, false));
-  assert(b.choose(r, 5, false, 0, false));
+  assert(!b.choose(r,5,false,0,false,125));
+  assert(!b.choose(r,8,false,0,true,60));
+  assert(b.choose(r,5,false,0,false,60) && b.level==60);
+  assert(!b.choose(r,5,false,1,false,100));
   b.tick(r, route, Pose(), 1, true);
   assert(!r.armed());
   b.tick(r, route, Pose(), 2, false);

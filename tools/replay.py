@@ -10,7 +10,7 @@ src = src.split("void loop()")[0].replace("gate.begin();", "").replace(
 struct SimGyro : rp::IMU {
   float h=0, bias=0;
   int address=0;
-  bool begin(){ return true; }
+  bool beginStationary(){ return true; }
   bool sample(float, float &yaw, float &rate) override {
     yaw=h; rate=0; return true;
   }
