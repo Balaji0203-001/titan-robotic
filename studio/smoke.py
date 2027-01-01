@@ -5,7 +5,8 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox'])
  page=b.new_page(viewport=dict(width=1280,height=890));errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto((Path(__file__).parent/'dist/RoboPathStudio.html').resolve().as_uri())
+ page.goto((Path(__file__).parent/'dist/RoboPathStudio.html').resolve().as_uri()+'#studio')
+ page.click('#preset')
  page.wait_for_selector('#bot',timeout=3000)
  page.screenshot(path='/tmp/studio.png')
  full=page.locator('#arena').get_attribute('viewBox')

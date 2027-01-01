@@ -7,7 +7,8 @@ with sync_playwright() as pw:
     p.set_default_timeout(4000)
     errors=[]
     p.on("pageerror",lambda e:errors.append(str(e)))
-    p.goto((Path(__file__).parent/'dist/RoboPathStudio.html').resolve().as_uri())
+    p.goto((Path(__file__).parent/'dist/RoboPathStudio.html').resolve().as_uri()+'#studio')
+    p.click('#preset')
     p.get_by_role('button',name='Tuning',exact=True).click()
     assert p.is_disabled('#trial')
     p.screenshot(path='/tmp/wizard.png')

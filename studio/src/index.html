@@ -5,10 +5,12 @@
 <meta name="theme-color" content="#0c111a">
 <title>RoboPath Studio · Titan Robotics</title>
 <style>/*STYLE*/</style>
+<div id="portal"></div>
+<div id="editor" hidden>
 <header>
-  <div class="brand"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#62edbf"/><path d="M9 25C9 7 27 29 27 11" stroke="#101e21" stroke-width="3" fill="none"/><g fill="#0c1c20"><circle cx="9" cy="25" r="3.4"/><circle cx="27" cy="11" r="3.4"/></g></svg>RoboPath <span>Studio</span></div>
+  <a class="brand" href="#home" title="RoboPath home"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#62edbf"/><path d="M9 25C9 7 27 29 27 11" stroke="#101e21" stroke-width="3" fill="none"/><g fill="#0c1c20"><circle cx="9" cy="25" r="3.4"/><circle cx="27" cy="11" r="3.4"/></g></svg>RoboPath <span>Studio</span></a>
   <div class="project"><small id="session"></small><h1 id="title">Route workspace</h1></div>
-  <div class="actions"><button id="load" data-icon="folder">Open</button><button id="save" data-icon="save" title="Save project as JSON">Save</button><button id="export" data-icon="download" class="primary">Export .ino</button></div>
+  <div class="actions"><a href="#start" class="backDocs">Guide</a><button id="load" data-icon="folder">Open</button><button id="save" data-icon="save" title="Save project as JSON">Save</button><button id="export" data-icon="download" class="primary">Export .ino</button></div>
 </header>
 <main>
 <div class="rail"><button id="backField" aria-label="Back to field">↑ Field</button><nav id="tabs" aria-label="Workspace"></nav><button id="preset" title="Restore the example project">Reset Solo</button></div>
@@ -31,4 +33,5 @@
 </div>
 </main>
 <input hidden type="file" accept=".json" id="json"><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="photo">
+</div>
 <script>/*APP*/</script></html>

@@ -2,13 +2,21 @@
 
 [Open RoboPath Studio](https://balaji0203-001.github.io/titan-robotic/) · [Download the standalone dashboard](https://github.com/Balaji0203-001/titan-robotic/raw/refs/heads/main/index.html)
 
-Select **Tuning** for drivetrain, localization and braking tests. Simulation works without a robot. To refresh GitHub Pages after editing Studio, run `cd studio && node build.cjs --pages` and commit the root `index.html`. This build excludes the local rulebook index.
+**First time with the Mega?** [Start here](https://balaji0203-001.github.io/titan-robotic/#start).
+
+1. Disconnect motor power. Use [Installation](https://balaji0203-001.github.io/titan-robotic/#install) to install the library and upload the generated ChassisTune.ino. Close Serial Monitor and Serial Plotter.
+2. Open [Live readings](https://balaji0203-001.github.io/titan-robotic/#live) in desktop Chrome or Edge. Connect USB, mark zero, push forward by hand exactly 1 m and capture the result. Expect about 4,244 counts in magnitude with 60 mm wheels and 800 counts per turn.
+3. Follow [Tuning](https://balaji0203-001.github.io/titan-robotic/#tuning) for drivetrain, localization and braking. The [visualizer](https://balaji0203-001.github.io/titan-robotic/#studio) works without a robot.
+
+## Development
+
+To refresh GitHub Pages after editing Studio, run `cd studio && node build.cjs --pages` and commit the root `index.html`. This build excludes the local rulebook index.
 
 Start with the [mecanum tuning guide](docs/Mecanum-Tuning.md) for two tracking wheels and MPU6050. Use ChassisTune for practice. Run `python3 tools/replay.py` after building Studio to replay the generated example.
 
 Read [Solo setup and limits](docs/SOLO.md) and [verification](PROJECT_STATUS.md). Build Studio with `cd studio && node build.cjs` from the project root. Open `studio/dist/RoboPathStudio.html` locally. Copy `firmware/Arduino/RoboPath` into your Arduino sketchbook libraries folder. Solo routes use physical inputs and do not use a USB console. Both robot envelopes and drive constants are editable examples. No physical validation. Do not use the ESP32 bridge or bench remote stop in a match. The BR remote freeze receiver and all-mechanism safety integration remain hardware work.
 
-## Optical encoder quick check · Mega 2560
+## Optional standalone encoder check (replaces ChassisTune) · Mega 2560
 
 Disconnect motor power. In Arduino IDE install RoboPath 0.3.1 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
 

@@ -37,7 +37,7 @@ if (fs.existsSync("src/ui.js")) {
   fs.writeFileSync(
     "dist/RoboPathStudio.html",
     read("index.html")
-      .replace("/*STYLE*/", () => read("style.css"))
+      .replace("/*STYLE*/", () => read("style.css") + "\n" + read("portal.css"))
       .replace(
         "/*APP*/",
         () =>
@@ -57,7 +57,9 @@ if (fs.existsSync("src/ui.js")) {
           "\n" +
           read("bench.js") +
           "\n" +
-          read("ui.js"),
+          read("ui.js") +
+          "\n" +
+          read("portal.js"),
       ),
   );
 }

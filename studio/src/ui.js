@@ -2,7 +2,33 @@
 /** @returns {any} */
 const $ = (id) => document.getElementById(id);
 let socket;
-let c = structuredClone(demo),
+const titan = {
+  ...demo,
+  length: 0.5,
+  width: 0.4,
+  diameter: 0.1,
+  podD: 60,
+  sideD: 60,
+  parallelY: 300,
+  lateralX: 200,
+  cap: 70,
+  rpm: 192.157,
+  speed: 0.15,
+  accel: 0.25,
+  brake: 0.28,
+  turn: 0.6,
+  alpha: 1,
+  bodyL: 0.6,
+  bodyW: 0.7,
+  bodyH: 0.6,
+  points: [
+    [1.15, 0.35],
+    [1.15, 0.55],
+  ],
+  ends: [1],
+  angles: [90, 90],
+};
+let c = structuredClone(titan),
   tab = "Solo",
   selected = 0,
   undo = [],
@@ -19,7 +45,11 @@ let c = structuredClone(demo),
   lastRx = 0,
   trail = [];
 const fmt = (x) => x.toFixed(2),
-  warn = (e) => ($("warning").textContent = e.message || e);
+  warn = (e) => {
+    const message = e.message || e;
+    $("warning").textContent = message;
+    if ($("guideError")) $("guideError").textContent = message;
+  };
 function snapshot() {
   cancelTrial();
   playing = false;
@@ -764,13 +794,16 @@ setInterval(
           : "● No data"),
   250,
 );
+let serialBusy = false;
 bind("connect", async () => {
-  if (c.solo && tab !== "Tuning") return;
+  if (c.solo && tab !== "Tuning" && !$("liveUsb")) return;
   if (socket) return warn("Disconnect relay first");
   if (reader) {
     await reader.cancel();
     return;
   }
+  if (serialBusy) return;
+  serialBusy = true;
   try {
     let serial = Reflect.get(navigator, "serial");
     if (!serial)
@@ -802,6 +835,7 @@ bind("connect", async () => {
     warn(e);
   } finally {
     clearBench();
+    serialBusy = false;
     reader?.releaseLock();
     reader = null;
     await port?.close().catch(() => {});

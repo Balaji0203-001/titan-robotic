@@ -21,6 +21,7 @@ function matched() {
 function clearBench() {
   latest = null;
   seen = 0;
+  log = [];
   requested = 0;
   baseline = null;
   trail = [];
@@ -68,6 +69,7 @@ document.addEventListener("visibilitychange", () => {
 });
 function onBench(b) {
   let row = parseBench(b);
+  if (mark && !alive()) mark = null;
   seen = Date.now();
   if (latest && (row.ms < latest.ms || latest.tag !== row.tag)) {
     cancelTrial();
@@ -230,6 +232,10 @@ function tunePanel(p, inputs) {
       )
       .join("") +
     '</div><p>Practice only. Upload ChassisTune to a Mega with motor power isolated. D34 needs independent stop feedback. No movement on connect.</p><div class="buttons"><button id="getBench">ChassisTune.ino ↓</button><button id="usbTune">Connect USB</button></div><p id="benchStatus"></p><div id="benchNumbers"></div><div class="buttons"><button id="zeroLog">Mark zero</button><button id="csv">CSV ↓</button></div>';
+  html +=
+    '<a class="stepHelp" href="#' +
+    ["drivetrain", "localization", "foresight"][stage] +
+    '">How to do this test →</a> · <a class="stepHelp" href="#live">Live readings</a>';
   html +=
     "<p>" +
     (c.pods
@@ -426,26 +432,7 @@ function tunePanel(p, inputs) {
     if (alive() && !requested) baseline = latest;
     else warn("Connect a stationary board first.");
   });
-  bind("csv", () =>
-    download(
-      "Chassis.csv",
-      "ms,mode,phase,status,t1,t2,t3,t4,x_m,y_m,h_rad,vx,vy,omega,profile\n" +
-        log
-          .map((r) =>
-            [
-              r.ms,
-              r.mode,
-              r.phase,
-              r.bits,
-              ...r.ticks,
-              ...r.pose,
-              ...r.velocity,
-              r.tag,
-            ].join(","),
-          )
-          .join("\n"),
-    ),
-  );
+  bind("csv", downloadBenchCsv);
   p.querySelectorAll("[data-wheel]").forEach(
     (el) =>
       (el.onchange = () =>
@@ -582,4 +569,25 @@ function tunePanel(p, inputs) {
     );
   }
   benchReadout();
+}
+
+function downloadBenchCsv() {
+  download(
+    "Chassis.csv",
+    "ms,mode,phase,status,t1,t2,t3,t4,x_m,y_m,h_rad,vx,vy,omega,profile\n" +
+      log
+        .map((r) =>
+          [
+            r.ms,
+            r.mode,
+            r.phase,
+            r.bits,
+            ...r.ticks,
+            ...r.pose,
+            ...r.velocity,
+            r.tag,
+          ].join(","),
+        )
+        .join("\n"),
+  );
 }
