@@ -71,7 +71,7 @@ const calNames = Object.keys(defaults)
   .concat(["forwardFF", "leftFF", "turnFF"]);
 function fingerprint(c) {
   const v = [
-    "0.4.0",
+    "0.5.0",
     c.drive,
     ...Object.keys(fields).map((k) => c[k]),
     c.points,
@@ -116,6 +116,7 @@ function parseBench(b) {
   if (![...pose, ...velocity].every(Number.isFinite))
     throw Error("Invalid telemetry");
   return {
+    titan5: a.getUint32(16, true) === 0x00055052,
     ms: a.getUint32(0, true),
     ticks: [0, 1, 2, 3].map((i) => a.getInt32(4 + 4 * i, true)),
     pose,

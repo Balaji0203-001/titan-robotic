@@ -1,8 +1,8 @@
-# RoboPath 0.4.0
+# RoboPath 0.5.0
 
 ## Optical encoder quick check · Mega 2560
 
-Disconnect motor power. In Arduino IDE install RoboPath 0.4.0 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
+Disconnect motor power. In Arduino IDE install RoboPath 0.5.0 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
 
 | Tracking wheel | White A | Green B |
 |---|---|---|
@@ -18,6 +18,6 @@ Both inputs use pull-ups. Verify power, signal voltage and wire colours against 
 
 
 # Solo 2027
-Read SOLO.md for the 0.4.0 generated routes. Legacy examples and serial controls below are bench-only.
+Read SOLO.md for the 0.5.0 generated routes. Legacy examples and serial controls below are bench-only.
 
 Experimental Mega navigation library. Read WIRING.md before connecting hardware. Start with Encoder using motor power disconnected. Defaults are illustrative. In movement sketches, A on the Mega USB serial console at 115200 can immediately start motion if the D34 stop loop is closed. Use ! to trip software stop. Never connect binary Studio to an ASCII command sketch. Use Telemetry or the ESP bridge. Physical safety and timing are unverified.

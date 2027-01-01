@@ -19,6 +19,7 @@ function matched() {
   return alive() && latest.tag === fingerprint(c);
 }
 function clearBench() {
+  usbSource = null;
   latest = null;
   seen = 0;
   log = [];
@@ -40,7 +41,7 @@ async function benchWrite(id, level = 100) {
               trialTag & 255,
               trialTag >> 8,
               requested,
-              ...(id === 32 && level !== 100 ? [level] : []),
+              ...(id === 36 || (id === 32 && level !== 100) ? [level] : []),
             ]),
       ),
     );
@@ -52,6 +53,7 @@ async function benchWrite(id, level = 100) {
   }
 }
 function cancelTrial() {
+  steeringKey = 0;
   if (requested) benchWrite(34);
   requested = 0;
 }
@@ -59,6 +61,7 @@ setInterval(() => {
   if (requested) {
     if (
       (tab !== "Tuning" && tab !== "AutoTune") ||
+      (tab === "AutoTune" && !verifiedBoard()) ||
       !matched() ||
       trialTag !== fingerprint(c) ||
       document.hidden ||
@@ -73,13 +76,19 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) cancelTrial();
 });
 function onBench(b) {
+  const aliveBefore = alive();
   let row = parseBench(b);
   if (!alive() || row.bits & 63 || row.phase === 1 || row.phase === 2) {
     mark = null;
     if (tab === "AutoTune") autoStart = null;
   }
   seen = Date.now();
-  if (latest && (row.ms < latest.ms || latest.tag !== row.tag)) {
+  if (
+    latest &&
+    (row.ms < latest.ms ||
+      latest.tag !== row.tag ||
+      (tab === "AutoTune" && !aliveBefore))
+  ) {
     cancelTrial();
     baseline = null;
     capture = [];
@@ -106,6 +115,7 @@ function onBench(b) {
       draw();
     }
     if (row.phase >= 3) {
+      steeringKey = 0;
       requested = 0;
       if (
         capture.length === 0 ||
@@ -464,6 +474,7 @@ function tunePanel(p, inputs) {
       bind("bias", () =>
         change(() => {
           if (
+            (tab === "AutoTune" && !verifiedBoard()) ||
             !matched() ||
             requested ||
             latest.ms - baseline.ms < 5000 ||

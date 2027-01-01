@@ -1,12 +1,26 @@
-# RoboPath 0.4.0 · ABU Robocon Solo 2027
+# RoboPath 0.5.0 · ABU Robocon Solo 2027
 
 [Open RoboPath Studio](https://balaji0203-001.github.io/titan-robotic/) · [Download the standalone dashboard](https://github.com/Balaji0203-001/titan-robotic/raw/refs/heads/main/index.html)
 
-**First time with the Mega?** [Start here](https://balaji0203-001.github.io/titan-robotic/#start).
+[Introduction](https://balaji0203-001.github.io/titan-robotic/#start) | [Install RoboPath-0.5.0.zip](RoboPath-0.5.0.zip) | [Setup and test guide](docs/Start-Here.md) | [USB AutoTune](https://balaji0203-001.github.io/titan-robotic/#autotune)
+
+## First run on Titan
 
 1. Disconnect motor power. Use [Installation](https://balaji0203-001.github.io/titan-robotic/#install) to install the library and upload the generated ChassisTune.ino. Close Serial Monitor and Serial Plotter.
 2. Open [Live readings](https://balaji0203-001.github.io/titan-robotic/#live) in desktop Chrome or Edge. Connect USB, mark zero, push forward by hand exactly 1 m and capture the result. Expect about 4,244 counts in magnitude with 60 mm wheels and 800 counts per turn.
 3. Open [AutoTune](https://balaji0203-001.github.io/titan-robotic/#autotune) for drivetrain, localization and braking. The [visualizer](https://balaji0203-001.github.io/titan-robotic/#studio) works without a robot.
+
+4. Use **Testing** to check X/Y pod travel, robot-oriented and field-oriented drive, position hold and the practice route. Release D30 to stop a powered trial. Read the [hardware checklist](docs/hardware/WIRING.md) first.
+
+### Which program should I upload?
+
+| Purpose | Program | How to use it |
+|---|---|---|
+| Tune and test over USB | ChassisTune.ino | Download it from your own project. AutoTune unlocks with fresh matching Mega telemetry. |
+| Write custom routines | [TeamCode](TeamCode) | Edit Constants.h and Paths.h. Use the text console. |
+| Run an independent path | StudioRun.ino | Export from the visualizer and check the Solo start and stop wiring. |
+
+Only ChassisTune supports AutoTune. Keep the project JSON. If the configuration changes, upload the matching sketch with motor power off before reconnecting.
 
 ## Development
 
@@ -18,7 +32,7 @@ Read [Solo setup and limits](docs/SOLO.md) and [verification](PROJECT_STATUS.md)
 
 ## Optional standalone encoder check (replaces ChassisTune) · Mega 2560
 
-Disconnect motor power. In Arduino IDE install RoboPath 0.4.0 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
+Disconnect motor power. In Arduino IDE install RoboPath 0.5.0 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
 
 | Tracking wheel | White A | Green B |
 |---|---|---|
@@ -47,7 +61,7 @@ Select Arena → Custom bench field for the earlier USB workflow. Legacy wiring 
 
 A Mega-owned navigation loop, ESP32 telemetry bridge and standalone Studio route editor. See PROJECT_STATUS.md for tested scope. Physical use requires bench validation. All dimensions, gains and speeds are examples.
 
-1. Read docs/hardware/WIRING.md with motor power disconnected. Install RoboPath-0.4.0.zip using the Arduino IDE Add .ZIP Library command. Alternatively copy firmware/Arduino/RoboPath into your sketchbook libraries folder. Select Mega 2560. Start with Encoder. Do not upload movement sketches to a powered drivetrain.
+1. Read docs/hardware/WIRING.md with motor power disconnected. Install RoboPath-0.5.0.zip using the Arduino IDE Add .ZIP Library command. Alternatively copy firmware/Arduino/RoboPath into your sketchbook libraries folder. Select Mega 2560. Start with Encoder. Do not upload movement sketches to a powered drivetrain.
 2. Open studio/dist/RoboPathStudio.html locally. Set Robot and Arena, then drag anchors and handles. Choose heading and speed. Play the preview and save JSON. Export StudioRun.ino into a folder named StudioRun. Review the generated constants and check clearance and reachable speeds. Never treat simulation time as a guaranteed deadline.
 3. Follow docs/tuning/README.md and the hardware checklist. Legacy custom bench exports accept A on Mega USB at 115200 to arm and start once. D34 must have a closed NC loop. ! trips stop. Reset and re-establish the starting pose before restarting. Before any live test verify the independent power cutoff. Never send Studio packets to an ASCII command console.
 4. For passive USB telemetry use the Telemetry example. For a moving sketch use the ESP32 bridge USB with the ESP32UART example or a generated sketch. See protocol/README.md.
@@ -66,6 +80,6 @@ Use a Linux shell with C++11, Arduino CLI and arduino:avr installed. Use Node 22
     python tools/test_relay.py
     scripts/mega.sh
     (cd firmware/ESP32 && PLATFORMIO_SETTING_ENABLE_TELEMETRY=no pio run)
-    (cd firmware/Arduino && zip -qr ../../RoboPath-0.4.0.zip RoboPath)
+    (cd firmware/Arduino && zip -qr ../../RoboPath-0.5.0.zip RoboPath)
 
 Set CHROMIUM to an installed browser executable if needed. Generated build trees, cached packages and third-party checkouts are excluded. Studio runtime has no npm dependencies.

@@ -1489,6 +1489,38 @@ a.brand,
 .aWrap #guideError {
   color: #ffb196;
 }
+.aWrap.gate {
+  max-width: 740px;
+}
+.gate .aCard {
+  margin-top: 18px;
+}
+.gate h2 {
+  font-size: 23px;
+  margin-top: 12px;
+}
+#gateNote:not(:empty) {
+  margin-top: 14px;
+  padding: 14px;
+  color: var(--accent);
+  background: #15272a;
+  border-radius: 12px;
+}
+.steerPad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.steerPad button {
+  font: 600 19px var(--mono);
+  height: 58px;
+  touch-action: none;
+  user-select: none;
+}
+.steerPad button:active {
+  background: #155046;
+}
 </style>
 <div id="portal"></div>
 <div id="editor" hidden>
@@ -1592,7 +1624,7 @@ const calNames = Object.keys(defaults)
   .concat(["forwardFF", "leftFF", "turnFF"]);
 function fingerprint(c) {
   const v = [
-    "0.4.0",
+    "0.5.0",
     c.drive,
     ...Object.keys(fields).map((k) => c[k]),
     c.points,
@@ -1637,6 +1669,7 @@ function parseBench(b) {
   if (![...pose, ...velocity].every(Number.isFinite))
     throw Error("Invalid telemetry");
   return {
+    titan5: a.getUint32(16, true) === 0x00055052,
     ms: a.getUint32(0, true),
     ticks: [0, 1, 2, 3].map((i) => a.getInt32(4 + 4 * i, true)),
     pose,
@@ -2662,7 +2695,7 @@ const rulePages = [
   ],
   [
     "Workflow",
-    "1. Open the standalone Studio file. Solo opens a Red TR route from the inside ground start toward the Sky grid, stopping short. It does not acquire an object. Team selection mirrors the route and heading. A and B are local labels for outside and inside zones. Assign the other robot a different start. Selecting BR loads a stairs approach. Retry loads a separate L1 example. Undo reverts a selection. Study allows inspection without export.\n2. Measure actual wheel geometry and enter it under Robot in metres. Use Solo for the full starting envelope, including protrusions. Defaults are illustrative. The footprint is centered on the tracked pose and remains rectangular and fixed throughout the route. Path coordinates use metres internally and mm in the numerical editor. Set heading in degrees from +X, positive CCW.\n3. Paths supports five connected segments. Keep each estimated segment below 20 seconds. The trace compares nominal and simulated positions. Speed, braking, heading lag and slip require validation. To plan on a surveyed image, switch to Custom bench field. Custom mode disables competition checks and retains the older serial examples. Never use those controls in a match.\n4. Check each flag before exporting. A green line indicates no conflict found at sampled poses. It does not prove a safe or legal trajectory. The simulator checks oriented rectangles at both planned and modeled positions with planned heading. It checks field edges, dividers, opponent territory, initial Sky footprints, occupied building spots entered in Score, pillars, starts and selected level transitions. No continuous collision proof, robot-to-robot prediction, payload sweep, actual Earth layout or changing mechanism projection. The conservative export policy blocks stairs, ramps and L2 until hardware-specific transitions are available. These are software restrictions. The rules allow some of these maneuvers.\n5. Review the generated sketch with power isolated. Use the matching 0.4.0 library. Do not mix branch-specific pin assignments. The generated code is a drive-only demonstration. It uses no serial commands, radio stack or TR\u2013BR link. The old ESP32 bridge and all legacy examples are bench tools.\n6. Score is an offline practice ledger. Select correct layers bottom up and record valid transfers by physical ID once. Editing earlier entries is a manual correction. Use Undo to reverse mistaken entries, especially if they unlocked the permanent mandate. Lowercase Sky retains its previous credit after a neutral flip. Visible-color tie count excludes it. The ledger trusts operator observations of releases, validity, contact, timing and stable first enshrinement. It cannot adjudicate violations. Save JSON to preserve the ledger, route and settings."
+    "1. Open the standalone Studio file. Solo opens a Red TR route from the inside ground start toward the Sky grid, stopping short. It does not acquire an object. Team selection mirrors the route and heading. A and B are local labels for outside and inside zones. Assign the other robot a different start. Selecting BR loads a stairs approach. Retry loads a separate L1 example. Undo reverts a selection. Study allows inspection without export.\n2. Measure actual wheel geometry and enter it under Robot in metres. Use Solo for the full starting envelope, including protrusions. Defaults are illustrative. The footprint is centered on the tracked pose and remains rectangular and fixed throughout the route. Path coordinates use metres internally and mm in the numerical editor. Set heading in degrees from +X, positive CCW.\n3. Paths supports five connected segments. Keep each estimated segment below 20 seconds. The trace compares nominal and simulated positions. Speed, braking, heading lag and slip require validation. To plan on a surveyed image, switch to Custom bench field. Custom mode disables competition checks and retains the older serial examples. Never use those controls in a match.\n4. Check each flag before exporting. A green line indicates no conflict found at sampled poses. It does not prove a safe or legal trajectory. The simulator checks oriented rectangles at both planned and modeled positions with planned heading. It checks field edges, dividers, opponent territory, initial Sky footprints, occupied building spots entered in Score, pillars, starts and selected level transitions. No continuous collision proof, robot-to-robot prediction, payload sweep, actual Earth layout or changing mechanism projection. The conservative export policy blocks stairs, ramps and L2 until hardware-specific transitions are available. These are software restrictions. The rules allow some of these maneuvers.\n5. Review the generated sketch with power isolated. Use the matching 0.5.0 library. Do not mix branch-specific pin assignments. The generated code is a drive-only demonstration. It uses no serial commands, radio stack or TR\u2013BR link. The old ESP32 bridge and all legacy examples are bench tools.\n6. Score is an offline practice ledger. Select correct layers bottom up and record valid transfers by physical ID once. Editing earlier entries is a manual correction. Use Undo to reverse mistaken entries, especially if they unlocked the permanent mandate. Lowercase Sky retains its previous credit after a neutral flip. Visible-color tie count excludes it. The ledger trusts operator observations of releases, validity, contact, timing and stable first enshrinement. It cannot adjudicate violations. Save JSON to preserve the ledger, route and settings."
   ],
   [
     "Drawing register",
@@ -2890,6 +2923,7 @@ function matched() {
   return alive() && latest.tag === fingerprint(c);
 }
 function clearBench() {
+  usbSource = null;
   latest = null;
   seen = 0;
   log = [];
@@ -2911,7 +2945,7 @@ async function benchWrite(id, level = 100) {
               trialTag & 255,
               trialTag >> 8,
               requested,
-              ...(id === 32 && level !== 100 ? [level] : []),
+              ...(id === 36 || (id === 32 && level !== 100) ? [level] : []),
             ]),
       ),
     );
@@ -2923,6 +2957,7 @@ async function benchWrite(id, level = 100) {
   }
 }
 function cancelTrial() {
+  steeringKey = 0;
   if (requested) benchWrite(34);
   requested = 0;
 }
@@ -2930,6 +2965,7 @@ setInterval(() => {
   if (requested) {
     if (
       (tab !== "Tuning" && tab !== "AutoTune") ||
+      (tab === "AutoTune" && !verifiedBoard()) ||
       !matched() ||
       trialTag !== fingerprint(c) ||
       document.hidden ||
@@ -2944,13 +2980,19 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) cancelTrial();
 });
 function onBench(b) {
+  const aliveBefore = alive();
   let row = parseBench(b);
   if (!alive() || row.bits & 63 || row.phase === 1 || row.phase === 2) {
     mark = null;
     if (tab === "AutoTune") autoStart = null;
   }
   seen = Date.now();
-  if (latest && (row.ms < latest.ms || latest.tag !== row.tag)) {
+  if (
+    latest &&
+    (row.ms < latest.ms ||
+      latest.tag !== row.tag ||
+      (tab === "AutoTune" && !aliveBefore))
+  ) {
     cancelTrial();
     baseline = null;
     capture = [];
@@ -2977,6 +3019,7 @@ function onBench(b) {
       draw();
     }
     if (row.phase >= 3) {
+      steeringKey = 0;
       requested = 0;
       if (
         capture.length === 0 ||
@@ -3335,6 +3378,7 @@ function tunePanel(p, inputs) {
       bind("bias", () =>
         change(() => {
           if (
+            (tab === "AutoTune" && !verifiedBoard()) ||
             !matched() ||
             requested ||
             latest.ms - baseline.ms < 5000 ||
@@ -3822,7 +3866,7 @@ function panel() {
             rpm: "Wheel RPM at cap",
             invert: "Motor inversion mask",
           })) +
-      "<p>Bit 0 maps to wheel 1. Mega defaults · PWM 5–8, DIR 22–25, Configure the feedback type in Tuning → Localization. For the two-pod setup without motor encoders use D2/D26 forward and D3/D27 left.</p>";
+      "<p>Bit 0 maps to wheel 1. Mega defaults · PWM 5–8, DIR 22–25, Configure the feedback type in Tuning → Localization. For Optical ×2 use D3/D2 forward and D19/D18 left.</p>";
     $("drive").value = c.drive;
     $("drive").onchange = (e) => change(() => (c.drive = e.target.value));
   }
@@ -3880,10 +3924,10 @@ function panel() {
   }
   if (tab === "Guide")
     p.innerHTML +=
-      "<ol><li>Install RoboPath-0.4.0.zip through Arduino IDE. Select Mega 2560.</li><li>Measure geometry and wheel RPM at the configured PWM cap. Verify direction and counts on a stand.</li><li>Set arena dimensions, edit your route and inspect playback. Check clearance independently.</li><li>Review the exported sketch and wiring guide. Use an independent power cutoff and NC stop input D34 to ground.</li><li>Studio uses the bridge USB port. Generated sketches accept A on the separate Mega USB console to start once and ! to stop. Never rely on wireless stop alone.</li></ol>";
+      "<ol><li>Install RoboPath-0.5.0.zip through Arduino IDE. Select Mega 2560.</li><li>Measure geometry and wheel RPM at the configured PWM cap. Verify direction and counts on a stand.</li><li>Set arena dimensions, edit your route and inspect playback. Check clearance independently.</li><li>Review the exported sketch and wiring guide. Use an independent power cutoff and NC stop input D34 to ground.</li><li>Studio uses the bridge USB port. Generated sketches accept A on the separate Mega USB console to start once and ! to stop. Never rely on wireless stop alone.</li></ol>";
   if (c.solo && tab === "Guide")
     p.innerHTML =
-      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.4.0 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
+      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.5.0 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
   if (c.solo && tab === "Telemetry")
     p.innerHTML =
       "<p>Bench link unavailable in the Solo profile. Rule 11 restricts communication. Rule 12.2 prohibits a remote emergency stop.</p>";
@@ -4213,11 +4257,12 @@ async function send(id, data = new Uint8Array(0)) {
 bind("stop", () => {
   if (!c.solo) send(2);
 });
-function receive(b) {
+function receive(b, source = null) {
   if (b.length < 6 || b[0] !== 165 || b.length !== b[3] + 6 || b[3] > 48)
     return;
   if (crc(b.slice(1, -2)) !== (b.at(-2) | (b.at(-1) << 8))) return;
   if (b[1] === 35 && b[3] === 48) {
+    usbSource = source;
     onBench(b);
     return;
   }
@@ -4269,7 +4314,7 @@ setInterval(
 );
 let serialBusy = false;
 bind("connect", async () => {
-  if (c.solo && tab !== "Tuning" && tab!=="AutoTune" && !$("liveUsb")) return;
+  if (c.solo && tab !== "Tuning" && tab !== "AutoTune" && !$("liveUsb")) return;
   if (socket) return warn("Disconnect relay first");
   if (reader) {
     await reader.cancel();
@@ -4299,7 +4344,7 @@ bind("connect", async () => {
         b.push(x);
         if (b[3] > 48) b = [];
         else if (b.length === 6 + b[3]) {
-          receive(b);
+          receive(b, reader);
           b = [];
         }
       }
@@ -4318,13 +4363,273 @@ bind("connect", async () => {
 });
 render();
 
+// USB connection screen is available before the dashboard. Only the Web Serial
+// reader can establish a live session. A profile tag is not authentication.
+let usbSource = null,
+  steeringKey = 0;
+const checks = [
+    "X / Y pods",
+    "Robot oriented",
+    "Field oriented",
+    "Hold position",
+    "Path",
+  ],
+  testIds = [0, 9, 10, 11, 8],
+  keys = ["", "w", "s", "a", "d", "q", "e"];
+function verifiedBoard() {
+  return (
+    reader &&
+    usbSource === reader &&
+    !socket &&
+    matched() &&
+    latest.titan5 &&
+    !(latest.bits & 63) &&
+    c.drive === "MECANUM" &&
+    c.pods &&
+    !c.feedback
+  );
+}
+function connectView() {
+  if (!$("gateStatus")) {
+    cancelTrial();
+    waiting = measuring = false;
+    autoStart = null;
+    shown = "";
+    capture = [];
+    $("portal").innerHTML =
+      topBar +
+      `<div class="aWrap gate"><small>ROBOT CONNECTION &nbsp; / &nbsp; USB</small><h1>Connect your Mega</h1>
+  <p>AutoTune opens when your board sends matching ChassisTune data.</p>
+  <div class="aCard"><small>STEP 1 &nbsp; / &nbsp; PREPARE</small><h2>Upload the practice sketch</h2>
+  <p>Disconnect motor power. Install RoboPath 0.5.0, upload this project’s sketch in Arduino IDE and close Serial Monitor.</p>
+  <div class="aRow"><a href="#install">Installation guide ↗</a><button id="gateSketch">ChassisTune.ino ↓</button><button id="gateSave">Save project</button><button id="gateCSV">Save CSV</button></div></div>
+  <div class="aCard"><small>STEP 2 &nbsp; / &nbsp; CONNECT</small><h2 id="gateStatus" role="status"></h2>
+  <p>Use Chrome or Edge on your computer. Select the Mega’s USB port and keep the chassis still for two seconds.</p>
+  <div class="aRow"><button class="go" id="gateUsb">Connect USB</button><a href="#help">Troubleshooting ↗</a></div><p id="guideError" role="alert"></p></div>
+  <div id="gateNote"></div><div class="aFoot"><a href="#start">Introduction</a><a href="#studio">Open offline simulator →</a></div></div>`;
+    bind("gateUsb", () => {
+      $("guideError").textContent = "";
+      $("connect").click();
+    });
+    bind("gateSketch", () => {
+      try {
+        download("ChassisTune.ino", generate(c, true));
+      } catch (e) {
+        warn(e);
+      }
+    });
+    bind("gateSave", () =>
+      download("RoboPath.json", JSON.stringify(c, null, 2)),
+    );
+    bind("gateCSV", downloadBenchCsv);
+  }
+  $("gateNote").textContent = autoNote;
+  $("gateCSV").disabled = !log.length;
+  $("gateUsb").disabled = serialBusy && !reader;
+  $("gateUsb").textContent = reader ? "Disconnect USB" : "Connect USB";
+  $("gateStatus").textContent = !port
+    ? "Waiting for USB"
+    : !alive()
+      ? "Waiting for ChassisTune…"
+      : latest.bits & 63
+        ? "Fault " + (latest.bits & 63) + " · check sensors and reset"
+        : !latest.titan5
+          ? "Upload ChassisTune 0.5.0"
+          : !matched()
+            ? "Project mismatch · disconnect and re-upload"
+            : "Select the Titan two-pod mecanum preset";
+}
+function checkHelp() {
+  return [
+    "Disconnect motor power. Mark zero, then push exactly 1,000 mm forward or left without turning. Compare raw pod travel and corrected chassis travel against the tape.",
+    "Forward follows the chassis nose. Hold D30 after Ready. While Running, hold one button or W/A/S/D to drive, Q/E to turn. Release to stop. Keep the area clear.",
+    "Field forward is the direction the robot faces at trial start. While Running, turn with Q or E, release, then hold W. The robot should travel along the original forward line. Hold D30 throughout.",
+    "This test moves the centre 50 mm forward and turns 5° left, then holds that target for 6 seconds total. Mark the target first. Stay clear and never push a powered robot.",
+    "Align the chassis with the route start. Check the entire path and the independent power cutoff before holding D30. Compare the endpoint against floor marks.",
+  ][part];
+}
+function checkControls() {
+  if (part === 0)
+    return `<div class="aRow"><button class="go" id="podZero">Mark zero</button><button id="podX">Check X · forward</button><button id="podY">Check Y · left</button></div><p id="podLive"></p><p>Initial check limits are ±20 mm along the intended axis, 20 mm across it and 2° of heading change. Raw count signs depend on wiring.</p>`;
+  if (part === 1 || part === 2)
+    return `<div class="steerPad">${["Q ↶", "W ↑", "E ↷", "A ←", "S ↓", "D →"].map((label, i) => '<button disabled data-move="' + [5, 1, 6, 3, 2, 4][i] + '">' + label + "</button>").join("")}</div><p>One direction at a time. Limits are 0.10 m/s, 0.35 rad/s, 12 seconds, 600 mm total or 120° from start. D30 release ends the test.</p>`;
+  return part === 3
+    ? '<p id="holdLive">The final second is checked against ±15 mm and ±2°. Verify independently with floor marks.</p>'
+    : "";
+}
+function driving() {
+  return (
+    tab === "AutoTune" &&
+    waiting &&
+    (requested === 9 || requested === 10) &&
+    verifiedBoard() &&
+    latest.phase === 2 &&
+    latest.mode === requested &&
+    !document.hidden
+  );
+}
+function steerNow(code) {
+  if (!driving() || steeringKey) return;
+  steeringKey = code;
+  benchWrite(36, code);
+}
+function endSteer() {
+  if (steeringKey && (requested === 9 || requested === 10)) benchWrite(36, 0);
+  steeringKey = 0;
+}
+window.addEventListener("keydown", (e) => {
+  const code = keys.indexOf(e.key.toLowerCase());
+  if (
+    code > 0 &&
+    !e.repeat &&
+    !e.altKey &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    driving()
+  ) {
+    e.preventDefault();
+    steerNow(code);
+  }
+});
+window.addEventListener("keyup", (e) => {
+  if (keys[steeringKey] === e.key.toLowerCase()) endSteer();
+});
+window.addEventListener("blur", () => {
+  if (tab === "AutoTune" && requested) cancelTrial();
+});
+window.addEventListener("pagehide", cancelTrial);
+setInterval(() => {
+  if (!steeringKey) return;
+  if (driving()) benchWrite(36, steeringKey);
+  else endSteer();
+}, 65);
+function podValues() {
+  const d = deltaPose();
+  const pods = [0, 1].map((i) => {
+    const ticks = (latest.ticks[i] - baseline.ticks[i]) | 0;
+    return (
+      (ticks *
+        (c.podMask & (1 << i) ? -1 : 1) *
+        Math.PI *
+        (i ? c.sideD : c.podD) *
+        (i ? c.leftScale : c.forwardScale)) /
+      ((i ? c.podS : c.podP) * podFactor(c))
+    );
+  });
+  return { d, pods };
+}
+function checkBindings() {
+  document.querySelectorAll("[data-move]").forEach((el) => {
+    el.addEventListener("pointerdown", (e) => {
+      if (!(e instanceof PointerEvent) || e.button !== 0 || !e.isPrimary)
+        return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      steerNow(Number(el.getAttribute("data-move")));
+    });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
+      el.addEventListener(event, endSteer);
+  });
+  if (!$("podZero")) return;
+  bind("podZero", () => {
+    if (!currentData()) return;
+    autoStart = baseline = latest;
+    $("aResult").textContent =
+      "Zero set. Move the chassis by hand along the tape.";
+  });
+  ["podX", "podY"].forEach((id, i) =>
+    bind(id, () => {
+      if (!currentData() || autoStart !== baseline || latest.ms <= baseline.ms)
+        return;
+      const { d, pods } = podValues(),
+        err = d[i] - 1000;
+      const ok =
+        Math.abs(err) <= 20 &&
+        Math.abs(d[1 - i]) <= 20 &&
+        Math.abs(d[2]) <= 2 &&
+        Math.abs(pods[i] - 1000) <= 30 &&
+        Math.abs(pods[1 - i]) <= 30;
+      $("aResult").textContent =
+        (ok ? "Within limits" : "Check direction, scale and alignment") +
+        " · " +
+        (i ? "Y" : "X") +
+        " error " +
+        err.toFixed(1) +
+        " mm · cross-axis " +
+        d[1 - i].toFixed(1) +
+        " mm · yaw " +
+        d[2].toFixed(1) +
+        "°. Mark zero before another pass.";
+      autoStart = null;
+    }),
+  );
+}
+function checkLive() {
+  if ($("podLive")) {
+    const { pods } = podValues();
+    $("podLive").textContent =
+      "X pod " +
+      pods[0].toFixed(1) +
+      " mm · Y pod " +
+      pods[1].toFixed(1) +
+      " mm before rotation correction.";
+    $("podZero").disabled = !currentData();
+    $("podX").disabled = $("podY").disabled =
+      !currentData() || autoStart !== baseline || latest.ms <= baseline.ms;
+  }
+  for (const button of document.querySelectorAll("button[data-move]"))
+    button.toggleAttribute("disabled", !driving());
+  if ($("holdLive") && latest.mode === 11 && latest.phase === 2)
+    $("holdLive").textContent =
+      "Current target error " +
+      holdError(latest)
+        .map((v, i) => v.toFixed(1) + (i ? "°" : " mm"))
+        .join(" · ");
+}
+function holdError(r) {
+  const [x, y, h] = r.pose;
+  return [Math.hypot(x - 0.05, y) * 1000, Math.abs((h * 180) / Math.PI - 5)];
+}
+function finishCheck() {
+  if (testMode !== 11) {
+    $("aResult").textContent =
+      "Drive interval complete. Release D30. Compare the observed direction with the selected frame.";
+    return;
+  }
+  const active = capture.filter((r) => r.phase === 2),
+    last = active.at(-1);
+  const tail = active.filter((r) => last.ms - r.ms <= 1000);
+  if (
+    !last ||
+    last.ms - active[0].ms < 5700 ||
+    tail.length < 20 ||
+    last.ms - tail[0].ms < 900 ||
+    tail.some(
+      (r, i) => i && (r.ms - tail[i - 1].ms > 100 || r.ms <= tail[i - 1].ms),
+    )
+  )
+    throw Error("Incomplete hold telemetry. Repeat the test.");
+  const [mm, deg] = [0, 1].map((i) =>
+    Math.max(...tail.map((r) => holdError(r)[i])),
+  );
+  $("aResult").textContent =
+    (mm <= 15 && deg <= 2
+      ? "Within estimated limits"
+      : "Review gains and localization") +
+    " · worst final-second error " +
+    mm.toFixed(1) +
+    " mm and " +
+    deg.toFixed(1) +
+    "°. Confirm with the floor marks.";
+}
+
 // Measurements stay grouped by firmware fingerprint. Changes require explicit review.
 const autoSteps = [
     "Drivetrain",
     "Localization",
     "Foresight",
     "Constants",
-    "Test path",
+    "Testing",
   ],
   wheelNames = ["Front left", "Front right", "Rear left", "Rear right"],
   axisNames = ["Forward", "Strafe left", "Turn left"],
@@ -4356,6 +4661,7 @@ function autoGo(step, index = 0) {
   autoPage();
 }
 function autoPage() {
+  if (!verifiedBoard()) return connectView();
   if (autoTag !== fingerprint(c)) resetAuto();
   waiting = measuring = false;
   autoStart = null;
@@ -4366,7 +4672,7 @@ function autoPage() {
     coast = autoStep === 2,
     summary = autoStep === 3,
     test = autoStep === 4;
-  testMode = drive ? part + 1 : coast ? part + 5 : test ? 8 : 0;
+  testMode = drive ? part + 1 : coast ? part + 5 : test ? testIds[part] : 0;
   const n = runs[part]?.length || 0;
   const name = drive
     ? wheelNames[part] + " wheel"
@@ -4376,7 +4682,13 @@ function autoPage() {
         ? axisNames[part] + " braking"
         : summary
           ? "Review constants"
-          : "Follow your path";
+          : [
+              "Check X and Y pods",
+              "Robot-oriented drive",
+              "Field-oriented drive",
+              "Hold a target pose",
+              "Follow your path",
+            ][part];
   const stageHelp = drive
     ? "Secure the chassis on a stand with all wheels clear. A short jog should spin only the selected wheel in its forward direction."
     : loc
@@ -4387,21 +4699,21 @@ function autoPage() {
         ? "Check the localization scale first. On a clear floor, start from rest. Each run drives for up to 1.7 s, then coasts. Return to the start before each repeat."
         : summary
           ? "Review the proposed values. Applying changes updates this project. Upload the new sketch before running again."
-          : "Use a clear floor and a tested cutoff. Align the robot at the start pose. Compare the final position against floor marks.";
-  const tabs = drive ? wheelNames : loc || coast ? axisNames : [];
+          : checkHelp();
+  const tabs = drive ? wheelNames : loc || coast ? axisNames : checks;
   const options = tabs
     .map(
       (k, i) =>
-        `<button data-part="${i}" aria-pressed="${i === part}">${k}${(drive ? checkedWheels[i] : loc ? pending[scaleKeys[i]] : runs[i].length === 3) ? " ✓" : ""}</button>`,
+        `<button data-part="${i}" aria-pressed="${i === part}">${k}${(drive ? checkedWheels[i] : loc ? pending[scaleKeys[i]] : coast && runs[i].length === 3) ? " ✓" : ""}</button>`,
     )
     .join("");
   const actions = loc
     ? `<div class="aRow"><button class="go" id="aZero">Mark zero</button><button id="aMeasure">Calculate scale</button></div>`
-    : summary
+    : summary || (test && !part)
       ? ""
       : `
  <label class="aCheck"><input type="checkbox" id="aSafe"> I tested the power cutoff and cleared the ${drive ? "wheels" : "area"}.</label>
- <div class="aRow"><button id="aPrepare" class="go">Prepare ${drive ? "jog" : test ? "route" : "run " + Math.min(n + 1, 3)}</button><button id="aAbort">Abort</button></div>
+ <div class="aRow"><button id="aPrepare" class="go">Prepare ${drive ? "jog" : test ? (part === 4 ? "route" : part === 3 ? "hold" : "drive") : "run " + Math.min(n + 1, 3)}</button><button id="aAbort">Abort</button></div>
  <p>Release D30 before preparing. Hold it only when Ready. Release to abort. D34 must be closed.</p>`;
   const items = Object.keys(pending);
   const nextReview = part + 1 === tabs.length && items.length && !coast;
@@ -4421,13 +4733,14 @@ function autoPage() {
   $("portal").innerHTML =
     topBar +
     `<div class="aWrap"><div class="aHead"><div><small>TITAN &nbsp; / &nbsp; MEGA 2560</small><h1>AutoTune</h1></div><div class="aRow"><span id="aState"></span><button id="aUsb">Connect USB</button></div></div>
- <div id="aFirst">First connection? <a href="#install">Install 0.4.0 and upload ChassisTune.ino →</a> Keep motor power off. Close Serial Monitor before connecting.</div>
+ <div id="aFirst">First connection? <a href="#install">Install 0.5.0 and upload ChassisTune.ino →</a> Keep motor power off. Close Serial Monitor before connecting.</div>
  <div class="aFlow">${autoSteps.map((s, i) => `<button data-step="${i}" aria-current="${i === autoStep}"><b>0${i + 1}</b>${s}</button>`).join("")}</div>
  <div class="aGrid"><div class="aCard"><div class="aRow">${options}</div>
  <h2>${name}</h2><p>${stageHelp}</p>
  ${coast ? `<div class="aRuns">${levels.map((v, i) => `<div class="${i === n ? "now" : ""}">${v}% <span>${runs[part][i] ? runs[part][i].speed.toFixed(3) + (part === 2 ? " rad/s" : " m/s") : "Run " + (i + 1)}</span></div>`).join("")}</div><p>Percent of the limited test speed, never full motor power. Keep still for 1.2 s after stopping.</p>` : ""}
  ${summary ? `<table><tr><th>Setting</th><th>Current</th><th>Proposed</th></tr>${[...new Set([...items, ...scaleKeys, ...brakeKeys, ...ffKeys, "heading"])].map((k) => `<tr><td>${labels[k]}<small>${k}</small></td><td>${c[k]}</td><td>${pending[k] ?? "—"}</td></tr>`).join("")}</table><p>Braking uses m/s² or rad/s². Feedforward and heading gain are estimates from limited trials. Review before applying. Route limits still apply.</p><div class="aRow"><button id="aApply" class="go" ${items.length ? "" : "disabled"}>Apply changes</button><button id="aDiscard">Discard proposals</button></div>` : ""}
  ${actions}
+ ${test ? checkControls() : ""}
  <div id="aResult" role="status"></div>
  ${drive ? '<div id="aInspect" hidden><button id="aGood">Correct direction</button> <button id="aFlip">Reverse this motor</button></div>' : ""}
  <div class="aRow">${coast ? '<button id="aRetry">Repeat axis</button>' : ""}${items.length && !summary && !nextReview ? '<button id="aReview">Review changes (' + items.length + ")</button>" : ""}
@@ -4435,8 +4748,9 @@ function autoPage() {
  <div class="aSide"><div class="aCard"><small>ROBOT TELEMETRY</small><div id="aMeters"></div>
  <svg viewBox="0 0 400 110" id="aGraph" role="img" aria-label="Latest speed samples"></svg><p id="aCaption"></p>
  <div id="aHint"></div><div id="guideError" role="alert"></div></div>
- <div class="aCard"><small>SETUP &amp; FILES</small><p>Install RoboPath 0.4.0. Upload the sketch, close Serial Monitor and connect. Hold still during startup.</p><div class="aRow"><a href="#install">Installation ↗</a><button id="aSketch">ChassisTune.ino ↓</button><button id="aSave">Save project</button><button id="aCSV">USB CSV ↓</button></div></div></div></div>
+ <div class="aCard"><small>SETUP &amp; FILES</small><p>Install RoboPath 0.5.0. Upload the sketch, close Serial Monitor and connect. Hold still during startup.</p><div class="aRow"><a href="#install">Installation ↗</a><button id="aSketch">ChassisTune.ino ↓</button><button id="aSave">Save project</button><button id="aCSV">USB CSV ↓</button></div></div></div></div>
  <div class="aFoot"><a href="#tuning">Read the tuning guide</a><a href="${["#drive-tools", "#loc-tools", "#brake-tools", "#constants", "#studio"][autoStep]}">Advanced settings ↗</a></div></div>`;
+  if (test) checkBindings();
   $("aResult").textContent = autoNote;
   if ($("aSafe")) $("aSafe").onchange = autoRefresh;
   document
@@ -4478,8 +4792,8 @@ function autoPage() {
     autoGo(3);
   });
   act("aApply", () => {
-    if (port || serialBusy)
-      throw Error("Save CSV and disconnect USB before applying changes.");
+    if (!verifiedBoard() || !currentData() || latest.bits & 64)
+      throw Error("Release D30 and wait for an idle board.");
     const updated = { ...c, ...pending };
     validate(updated);
     sample(updated);
@@ -4529,7 +4843,7 @@ function autoPage() {
   });
   act("aPrepare", () => {
     if (!canPrepare() || !$("aSafe").checked) return;
-    if (test) {
+    if (test && part === 4) {
       const path = sample(c);
       if (
         review(c, path).length ||
@@ -4550,6 +4864,7 @@ function autoPage() {
     shown = "";
     trail = [];
     waiting = true;
+    baseline = latest;
     $("aResult").textContent = "Waiting for the Mega…";
     if (drive) $("aInspect").hidden = true;
     benchWrite(32, coast ? levels[n] : 100);
@@ -4585,6 +4900,7 @@ function autoPage() {
 }
 function canPrepare() {
   return (
+    verifiedBoard() &&
     currentData() &&
     !latest.bits &&
     !waiting &&
@@ -4607,6 +4923,7 @@ function autoFinish() {
     return;
   }
   if (autoStep === 4) {
+    if (testMode !== 8) return finishCheck();
     const end = c.points.at(-1),
       p = capture.at(-1).pose;
     $("aResult").textContent =
@@ -4668,7 +4985,10 @@ function autoFinish() {
   autoPage();
 }
 function autoRefresh() {
-  if (!$("aState") || tab !== "AutoTune") return;
+  if (tab !== "AutoTune") return;
+  if (!verifiedBoard()) return connectView();
+  if (!$("aState")) return autoPage();
+  if (autoStep === 4) checkLive();
   if (autoTag !== fingerprint(c)) {
     cancelTrial();
     autoNote = "Project changed. Repeat measurements with the matching sketch.";
@@ -4697,7 +5017,7 @@ function autoRefresh() {
     : !alive()
       ? "Keep still. Check the USB port and ChassisTune sketch."
       : !valid
-        ? "Upload the matching 0.4.0 sketch for this project."
+        ? "Upload the matching 0.5.0 sketch for this project."
         : fault === 8
           ? "Check the MPU6050 and encoders. Reset with the robot stationary."
           : fault
@@ -4712,7 +5032,17 @@ function autoRefresh() {
   const vals =
     valid && !fault
       ? [
-          ...deltaPose().map((x) => x.toFixed(1)),
+          ...(autoStep === 4 &&
+          part > 0 &&
+          latest.mode === testMode &&
+          latest.phase >= 2
+            ? [
+                latest.pose[0] * 1000,
+                latest.pose[1] * 1000,
+                (latest.pose[2] * 180) / Math.PI,
+              ]
+            : deltaPose()
+          ).map((x) => x.toFixed(1)),
           ...latest.ticks
             .slice(0, 2)
             .map((v, i) => (v - baseline.ticks[i]) | 0),
@@ -4720,11 +5050,11 @@ function autoRefresh() {
         ]
       : [];
   $("aMeters").innerHTML = [
-    "Forward · mm",
-    "Left · mm",
+    autoStep === 4 ? "X · mm" : "Forward · mm",
+    autoStep === 4 ? "Y · mm" : "Left · mm",
     "Yaw · °",
-    "Forward ticks",
-    "Left ticks",
+    "X pod ticks",
+    "Y pod ticks",
     "Speed · m/s",
   ]
     .map((k, i) => `<div>${k}<strong>${vals[i] ?? "—"}</strong></div>`)
@@ -4813,8 +5143,8 @@ setInterval(autoRefresh, 120);
 const repoUrl = "https://github.com/Balaji0203-001/titan-robotic";
 const libUrl =
   location.protocol === "file:"
-    ? "https://balaji0203-001.github.io/titan-robotic/RoboPath-0.4.0.zip"
-    : "./RoboPath-0.4.0.zip";
+    ? "https://balaji0203-001.github.io/titan-robotic/RoboPath-0.5.0.zip"
+    : "./RoboPath-0.5.0.zip";
 const jump = (id, label) =>
   '<a class="go" href="#' + id + '">' + label + " <span>→</span></a>";
 const usbDownload =
@@ -4826,11 +5156,24 @@ const chapters = [
     "start",
     "Introduction",
     "Start here",
-    `<p class="lead">Your first goal is to see the robot measure a one-metre push. Keep motor power disconnected.</p>
- <div class="hint">Use just <b>ChassisTune.ino</b> for this guide. The Mega sends its two tracking wheel counts and estimated pose over USB. You can leave TeamCode, PodCheck and StudioRun closed.</div>
- <h2>What do I do first?</h2>
- <ol><li>Check your Mega, two optical encoders and MPU6050 wiring.</li><li>Install the Arduino library and upload the practice sketch.</li><li>Connect USB, mark zero and push the robot by hand. Compare the result with a tape measure.</li></ol>
- ${jump("wiring", "Check the wiring")} <h2>Want to try a path without hardware?</h2><p>Open the <a href="#studio">visualizer</a> and press Play. The field and velocity chart show a simulation. Use <a href="#autotune">AutoTune</a> for guided measurements with your board.</p>`,
+    `<p class="lead">RoboPath runs on your Mega 2560. It reads two tracking wheels and an MPU6050, estimates position and heading, and adjusts the four mecanum motors to follow a path.</p>
+<div class="hint">Start with motor power disconnected. Your first milestone is a measured one-metre push. Keep <b>ChassisTune.ino</b> installed throughout calibration and testing.</div>
+<h2>Set up the chassis</h2>
+<ol><li><a href="#wiring">Check the wiring</a> and <a href="#constants">Titan preset</a>. X tracks forward and Y tracks left. A left turn increases heading.</li>
+<li><a href="#install">Install version 0.5.0</a> in Arduino IDE. Download ChassisTune from this project, select the Mega and upload. Close Serial Monitor.</li>
+<li>Open <a href="#autotune">AutoTune</a> in desktop Chrome or Edge. Connect the Mega by USB and hold still while the gyro starts. The controls unlock when the sketch matches this project.</li></ol>
+${jump("install", "Install RoboPath")}
+<h2>Check your first measurement</h2>
+<p>In <b>Testing → X / Y pods</b>, select Mark zero. Push 1,000 mm forward along tape and select Check X. Expect about 4,244 ticks in magnitude. Mark zero again and repeat to the left with Check Y. The other axis should stay near zero.</p>
+<h2>Tune and save</h2>
+<p>Check wheel direction in Drivetrain on a secure stand. Calibrate distances and heading in Localization. With the stop tested, use Foresight to measure braking at three speeds per axis.</p>
+<p>Review proposals in Constants. With D30 released, save CSV and apply changes while connected. Save JSON, disconnect USB, upload the new ChassisTune sketch and reconnect. A changed project needs a matching upload.</p>
+<h2>Test the result</h2>
+<p>In Testing, compare robot and field directions, check the hold target and run a short path. <a href="#test">Read the test instructions</a> before powering the chassis.</p>
+<h2>Write your own program</h2>
+<p>Use the <a href="#studio">offline visualizer</a> to draw a path and press Play. Export StudioRun.ino for independent use. Solo mode uses a physical start switch. AutoTune needs ChassisTune again after a route export.</p>
+<p>For custom routines, open <a href="${repoUrl}/tree/main/TeamCode">TeamCode</a> in Arduino IDE. Copy measurements to Constants.h, edit Paths.h and use Tune.ino for text commands. TeamCode uses a separate serial format.</p>
+<p><a href="${repoUrl}/blob/main/docs/Start-Here.md">Full setup and testing guide ↗</a> &nbsp; <a href="#help">Troubleshooting →</a></p>`,
   ],
   [
     "wiring",
@@ -4846,8 +5189,8 @@ const chapters = [
     "Installation",
     "Start here",
     `<p class="lead">One library, one sketch and one USB cable. Use desktop Chrome or Edge on the computer connected to the robot.</p>
- <h2>1. Install RoboPath</h2><p>In Arduino IDE choose <b>Sketch → Include Library → Add .ZIP Library</b> and select this ZIP without unpacking it. Skip this if 0.4.0 is already installed.</p>
- <a class="go" href="${libUrl}" download>RoboPath 0.4.0.zip ↓</a>
+ <h2>1. Install RoboPath</h2><p>In Arduino IDE choose <b>Sketch → Include Library → Add .ZIP Library</b> and select this ZIP without unpacking it. Skip this if 0.5.0 is already installed.</p>
+ <a class="go" href="${libUrl}" download>RoboPath 0.5.0.zip ↓</a>
  <h2>2. Upload the practice sketch</h2><p>Keep the motors unpowered and hold still for the first two seconds after every connection. A zero bias setting enables gyro calibration at startup. The download uses the <a href="#constants">current settings</a>. Open it in Arduino IDE, accept the sketch folder, select <b>Arduino Mega 2560</b> and the Mega’s USB port, then upload.</p>${usbDownload}
  <h2>3. Release the USB port</h2><p>Close Serial Monitor and Serial Plotter. The sketch sends binary data at 115200 baud, which can look like random characters in Serial Monitor. Use this page to read it.</p>${jump("live", "Read my robot")}`,
   ],
@@ -4879,7 +5222,7 @@ const chapters = [
        `<a href="#${key}"><i>${i + 1}</i><div><b>${title} →</b><p>${desc}</p></div></a>`,
    )
    .join("")}</div>
- <div class="hint">After editing calibration or a path, save the project, disconnect USB, download the updated ChassisTune sketch and upload it again. A mismatched profile blocks trials.</div>`,
+ <div class="hint">Apply proposals in AutoTune while connected and idle. Save the project, disconnect USB and upload the updated ChassisTune sketch. A mismatched profile blocks trials.</div>`,
   ],
   [
     "drivetrain",
@@ -4902,17 +5245,20 @@ const chapters = [
     "Foresight",
     "Tuning",
     `<p class="lead">Measure how far the chassis coasts after the drive command stops. Repeat with the actual load.</p>
- <ol><li>Verify localization and the stop circuit first. Clear a wide practice area. Select Forward, Strafe left or CCW turn.</li><li>Prepare with D30 released. Hold D30 after Ready and release for unexpected movement. Wait one second after completion for coast samples.</li><li>Choose <b>Use last trial</b>. Check the estimated cutoff speed and drift against video or tape. Use m/s and metres for travel, rad/s and radians for yaw.</li><li>Choose <b>Apply braking</b>, re-upload and repeat each axis separately. Adjust one gain at a time. Reduce it if the robot oscillates.</li></ol>
+ <ol><li>Verify localization and the stop circuit first. Clear a wide practice area. Select Forward, Strafe left or CCW turn.</li><li>Prepare with D30 released. Hold D30 after Ready and release for unexpected movement. Wait one second after completion for coast samples.</li><li>In the advanced controls choose <b>Use last trial</b>. Check the estimated cutoff speed and drift against video or tape. Use m/s and metres for travel, rad/s and radians for yaw.</li><li>Choose <b>Apply braking</b>, re-upload and repeat each axis separately. Adjust one gain at a time. Reduce it if the robot oscillates.</li></ol>
  <div class="hint">RoboPath fits a constant braking rate after a reaction delay. An incomplete trial or too little drift needs a repeat or independent measurements. Gains are adjusted manually.</div>${jump("brake-tools", "Open braking controls")}`,
   ],
   ["constants", "Constants", "Tuning", ""],
   [
     "test",
-    "Test a path",
+    "Testing",
     "Tuning",
-    `<p class="lead">Start with the 200 mm straight path in the Titan preset. Compare the physical endpoint with a floor mark.</p>
- <ol><li>Open the visualizer, check the robot dimensions and starting pose, then press Play. Use Paths to change the route. Save the project.</li><li>After all three tuning steps, clear the entire travel area and test the cutoff. Upload the matching ChassisTune sketch.</li><li>In Foresight choose <b>Practice route</b>. Align the robot, prepare with D30 released, then hold D30 after Ready. Release to abort.</li><li>Compare the blue odometry trace with the floor marks. Repeat three times and save CSV after each run.</li></ol>
- <div class="hint"><b>Export .ino</b> creates StudioRun for independent operation. It changes D30 to a start switch and disables USB trials. Keep ChassisTune installed during practice.</div>${jump("studio", "Open visualizer")}`,
+    `<p class="lead">Open AutoTune with your Mega connected, then choose Testing. Keep motor power disconnected for the pod check.</p>
+<h2>Check X and Y</h2><p>Mark zero for each 1 m push. Check X for forward or Y for left. The raw counts, pod distances and corrected centre motion help you spot incorrect signs, swapped pods and rotation.</p>
+<div class="hint">For powered tests, verify the independent cutoff and D34 first. Keep people and cables clear. Prepare with D30 released. Only hold it after Ready. Release D30 to abort.</div>
+<h2>Robot and field drive</h2><p>While Running, hold W, A, S or D for forward, left, reverse or right. Q and E turn. Release the key to stop. Turn, release, then press W. Robot oriented follows the nose. Field oriented follows the starting line. Each trial resets the field reference.</p>
+<h2>Hold position</h2><p>Mark a target 50 mm forward and 5° left. The Mega moves to it and holds for six seconds total. Do not touch the powered robot. Verify the last second against the floor marks. Initial limits are 15 mm and 2°.</p>
+<h2>Follow a path</h2><p>Simulate the Titan 200 mm line, save JSON and upload the matching ChassisTune. Align the start pose. Choose Path and compare three runs against the floor marks. Save CSV before disconnecting.</p>${jump("autotune", "Connect to AutoTune")}`,
   ],
   [
     "help",
@@ -5300,6 +5646,7 @@ function navigateStudio() {
         ? "Titan Robotics"
         : chapters[index][1]) + " · RoboPath Studio";
   if (id === "autotune") {
+    if (!verifiedBoard()) autoNote = "";
     tab = "AutoTune";
     document.title = "AutoTune · RoboPath";
     autoPage();

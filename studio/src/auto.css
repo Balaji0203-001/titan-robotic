@@ -250,3 +250,35 @@
 .aWrap #guideError {
   color: #ffb196;
 }
+.aWrap.gate {
+  max-width: 740px;
+}
+.gate .aCard {
+  margin-top: 18px;
+}
+.gate h2 {
+  font-size: 23px;
+  margin-top: 12px;
+}
+#gateNote:not(:empty) {
+  margin-top: 14px;
+  padding: 14px;
+  color: var(--accent);
+  background: #15272a;
+  border-radius: 12px;
+}
+.steerPad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.steerPad button {
+  font: 600 19px var(--mono);
+  height: 58px;
+  touch-action: none;
+  user-select: none;
+}
+.steerPad button:active {
+  background: #155046;
+}

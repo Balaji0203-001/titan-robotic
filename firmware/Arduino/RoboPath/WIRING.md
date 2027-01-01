@@ -4,7 +4,7 @@ These are software defaults, subject to the exact board revisions. Disconnect mo
 
 ## Optical encoder quick check · Mega 2560
 
-Disconnect motor power. In Arduino IDE install RoboPath 0.4.0 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
+Disconnect motor power. In Arduino IDE install RoboPath 0.5.0 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
 
 | Tracking wheel | White A | Green B |
 |---|---|---|

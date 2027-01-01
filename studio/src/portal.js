@@ -2,8 +2,8 @@
 const repoUrl = "https://github.com/Balaji0203-001/titan-robotic";
 const libUrl =
   location.protocol === "file:"
-    ? "https://balaji0203-001.github.io/titan-robotic/RoboPath-0.4.0.zip"
-    : "./RoboPath-0.4.0.zip";
+    ? "https://balaji0203-001.github.io/titan-robotic/RoboPath-0.5.0.zip"
+    : "./RoboPath-0.5.0.zip";
 const jump = (id, label) =>
   '<a class="go" href="#' + id + '">' + label + " <span>→</span></a>";
 const usbDownload =
@@ -15,11 +15,24 @@ const chapters = [
     "start",
     "Introduction",
     "Start here",
-    `<p class="lead">Your first goal is to see the robot measure a one-metre push. Keep motor power disconnected.</p>
- <div class="hint">Use just <b>ChassisTune.ino</b> for this guide. The Mega sends its two tracking wheel counts and estimated pose over USB. You can leave TeamCode, PodCheck and StudioRun closed.</div>
- <h2>What do I do first?</h2>
- <ol><li>Check your Mega, two optical encoders and MPU6050 wiring.</li><li>Install the Arduino library and upload the practice sketch.</li><li>Connect USB, mark zero and push the robot by hand. Compare the result with a tape measure.</li></ol>
- ${jump("wiring", "Check the wiring")} <h2>Want to try a path without hardware?</h2><p>Open the <a href="#studio">visualizer</a> and press Play. The field and velocity chart show a simulation. Use <a href="#autotune">AutoTune</a> for guided measurements with your board.</p>`,
+    `<p class="lead">RoboPath runs on your Mega 2560. It reads two tracking wheels and an MPU6050, estimates position and heading, and adjusts the four mecanum motors to follow a path.</p>
+<div class="hint">Start with motor power disconnected. Your first milestone is a measured one-metre push. Keep <b>ChassisTune.ino</b> installed throughout calibration and testing.</div>
+<h2>Set up the chassis</h2>
+<ol><li><a href="#wiring">Check the wiring</a> and <a href="#constants">Titan preset</a>. X tracks forward and Y tracks left. A left turn increases heading.</li>
+<li><a href="#install">Install version 0.5.0</a> in Arduino IDE. Download ChassisTune from this project, select the Mega and upload. Close Serial Monitor.</li>
+<li>Open <a href="#autotune">AutoTune</a> in desktop Chrome or Edge. Connect the Mega by USB and hold still while the gyro starts. The controls unlock when the sketch matches this project.</li></ol>
+${jump("install", "Install RoboPath")}
+<h2>Check your first measurement</h2>
+<p>In <b>Testing → X / Y pods</b>, select Mark zero. Push 1,000 mm forward along tape and select Check X. Expect about 4,244 ticks in magnitude. Mark zero again and repeat to the left with Check Y. The other axis should stay near zero.</p>
+<h2>Tune and save</h2>
+<p>Check wheel direction in Drivetrain on a secure stand. Calibrate distances and heading in Localization. With the stop tested, use Foresight to measure braking at three speeds per axis.</p>
+<p>Review proposals in Constants. With D30 released, save CSV and apply changes while connected. Save JSON, disconnect USB, upload the new ChassisTune sketch and reconnect. A changed project needs a matching upload.</p>
+<h2>Test the result</h2>
+<p>In Testing, compare robot and field directions, check the hold target and run a short path. <a href="#test">Read the test instructions</a> before powering the chassis.</p>
+<h2>Write your own program</h2>
+<p>Use the <a href="#studio">offline visualizer</a> to draw a path and press Play. Export StudioRun.ino for independent use. Solo mode uses a physical start switch. AutoTune needs ChassisTune again after a route export.</p>
+<p>For custom routines, open <a href="${repoUrl}/tree/main/TeamCode">TeamCode</a> in Arduino IDE. Copy measurements to Constants.h, edit Paths.h and use Tune.ino for text commands. TeamCode uses a separate serial format.</p>
+<p><a href="${repoUrl}/blob/main/docs/Start-Here.md">Full setup and testing guide ↗</a> &nbsp; <a href="#help">Troubleshooting →</a></p>`,
   ],
   [
     "wiring",
@@ -35,8 +48,8 @@ const chapters = [
     "Installation",
     "Start here",
     `<p class="lead">One library, one sketch and one USB cable. Use desktop Chrome or Edge on the computer connected to the robot.</p>
- <h2>1. Install RoboPath</h2><p>In Arduino IDE choose <b>Sketch → Include Library → Add .ZIP Library</b> and select this ZIP without unpacking it. Skip this if 0.4.0 is already installed.</p>
- <a class="go" href="${libUrl}" download>RoboPath 0.4.0.zip ↓</a>
+ <h2>1. Install RoboPath</h2><p>In Arduino IDE choose <b>Sketch → Include Library → Add .ZIP Library</b> and select this ZIP without unpacking it. Skip this if 0.5.0 is already installed.</p>
+ <a class="go" href="${libUrl}" download>RoboPath 0.5.0.zip ↓</a>
  <h2>2. Upload the practice sketch</h2><p>Keep the motors unpowered and hold still for the first two seconds after every connection. A zero bias setting enables gyro calibration at startup. The download uses the <a href="#constants">current settings</a>. Open it in Arduino IDE, accept the sketch folder, select <b>Arduino Mega 2560</b> and the Mega’s USB port, then upload.</p>${usbDownload}
  <h2>3. Release the USB port</h2><p>Close Serial Monitor and Serial Plotter. The sketch sends binary data at 115200 baud, which can look like random characters in Serial Monitor. Use this page to read it.</p>${jump("live", "Read my robot")}`,
   ],
@@ -68,7 +81,7 @@ const chapters = [
        `<a href="#${key}"><i>${i + 1}</i><div><b>${title} →</b><p>${desc}</p></div></a>`,
    )
    .join("")}</div>
- <div class="hint">After editing calibration or a path, save the project, disconnect USB, download the updated ChassisTune sketch and upload it again. A mismatched profile blocks trials.</div>`,
+ <div class="hint">Apply proposals in AutoTune while connected and idle. Save the project, disconnect USB and upload the updated ChassisTune sketch. A mismatched profile blocks trials.</div>`,
   ],
   [
     "drivetrain",
@@ -91,17 +104,20 @@ const chapters = [
     "Foresight",
     "Tuning",
     `<p class="lead">Measure how far the chassis coasts after the drive command stops. Repeat with the actual load.</p>
- <ol><li>Verify localization and the stop circuit first. Clear a wide practice area. Select Forward, Strafe left or CCW turn.</li><li>Prepare with D30 released. Hold D30 after Ready and release for unexpected movement. Wait one second after completion for coast samples.</li><li>Choose <b>Use last trial</b>. Check the estimated cutoff speed and drift against video or tape. Use m/s and metres for travel, rad/s and radians for yaw.</li><li>Choose <b>Apply braking</b>, re-upload and repeat each axis separately. Adjust one gain at a time. Reduce it if the robot oscillates.</li></ol>
+ <ol><li>Verify localization and the stop circuit first. Clear a wide practice area. Select Forward, Strafe left or CCW turn.</li><li>Prepare with D30 released. Hold D30 after Ready and release for unexpected movement. Wait one second after completion for coast samples.</li><li>In the advanced controls choose <b>Use last trial</b>. Check the estimated cutoff speed and drift against video or tape. Use m/s and metres for travel, rad/s and radians for yaw.</li><li>Choose <b>Apply braking</b>, re-upload and repeat each axis separately. Adjust one gain at a time. Reduce it if the robot oscillates.</li></ol>
  <div class="hint">RoboPath fits a constant braking rate after a reaction delay. An incomplete trial or too little drift needs a repeat or independent measurements. Gains are adjusted manually.</div>${jump("brake-tools", "Open braking controls")}`,
   ],
   ["constants", "Constants", "Tuning", ""],
   [
     "test",
-    "Test a path",
+    "Testing",
     "Tuning",
-    `<p class="lead">Start with the 200 mm straight path in the Titan preset. Compare the physical endpoint with a floor mark.</p>
- <ol><li>Open the visualizer, check the robot dimensions and starting pose, then press Play. Use Paths to change the route. Save the project.</li><li>After all three tuning steps, clear the entire travel area and test the cutoff. Upload the matching ChassisTune sketch.</li><li>In Foresight choose <b>Practice route</b>. Align the robot, prepare with D30 released, then hold D30 after Ready. Release to abort.</li><li>Compare the blue odometry trace with the floor marks. Repeat three times and save CSV after each run.</li></ol>
- <div class="hint"><b>Export .ino</b> creates StudioRun for independent operation. It changes D30 to a start switch and disables USB trials. Keep ChassisTune installed during practice.</div>${jump("studio", "Open visualizer")}`,
+    `<p class="lead">Open AutoTune with your Mega connected, then choose Testing. Keep motor power disconnected for the pod check.</p>
+<h2>Check X and Y</h2><p>Mark zero for each 1 m push. Check X for forward or Y for left. The raw counts, pod distances and corrected centre motion help you spot incorrect signs, swapped pods and rotation.</p>
+<div class="hint">For powered tests, verify the independent cutoff and D34 first. Keep people and cables clear. Prepare with D30 released. Only hold it after Ready. Release D30 to abort.</div>
+<h2>Robot and field drive</h2><p>While Running, hold W, A, S or D for forward, left, reverse or right. Q and E turn. Release the key to stop. Turn, release, then press W. Robot oriented follows the nose. Field oriented follows the starting line. Each trial resets the field reference.</p>
+<h2>Hold position</h2><p>Mark a target 50 mm forward and 5° left. The Mega moves to it and holds for six seconds total. Do not touch the powered robot. Verify the last second against the floor marks. Initial limits are 15 mm and 2°.</p>
+<h2>Follow a path</h2><p>Simulate the Titan 200 mm line, save JSON and upload the matching ChassisTune. Align the start pose. Choose Path and compare three runs against the floor marks. Save CSV before disconnecting.</p>${jump("autotune", "Connect to AutoTune")}`,
   ],
   [
     "help",
@@ -489,6 +505,7 @@ function navigateStudio() {
         ? "Titan Robotics"
         : chapters[index][1]) + " · RoboPath Studio";
   if (id === "autotune") {
+    if (!verifiedBoard()) autoNote = "";
     tab = "AutoTune";
     document.title = "AutoTune · RoboPath";
     autoPage();

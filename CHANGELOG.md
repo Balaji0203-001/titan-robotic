@@ -1,3 +1,9 @@
+## 0.5.0
+
+- Added a USB connection screen that checks the current two-pod sketch, device telemetry and profile before opening AutoTune.
+- Added X/Y pod verification, bounded body and field controls, a six-second pose hold and endpoint checks under Testing.
+- Updated the introduction, hardware workflow, protocol and USB browser tests. Install 0.5.0 and generate a fresh practice sketch.
+
 ## 0.4.0
 
 - Guided chassis AutoTune with live charts, measured scales, repeated controlled coast trials, proposed gains and explicit review.

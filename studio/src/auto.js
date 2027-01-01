@@ -4,7 +4,7 @@ const autoSteps = [
     "Localization",
     "Foresight",
     "Constants",
-    "Test path",
+    "Testing",
   ],
   wheelNames = ["Front left", "Front right", "Rear left", "Rear right"],
   axisNames = ["Forward", "Strafe left", "Turn left"],
@@ -36,6 +36,7 @@ function autoGo(step, index = 0) {
   autoPage();
 }
 function autoPage() {
+  if (!verifiedBoard()) return connectView();
   if (autoTag !== fingerprint(c)) resetAuto();
   waiting = measuring = false;
   autoStart = null;
@@ -46,7 +47,7 @@ function autoPage() {
     coast = autoStep === 2,
     summary = autoStep === 3,
     test = autoStep === 4;
-  testMode = drive ? part + 1 : coast ? part + 5 : test ? 8 : 0;
+  testMode = drive ? part + 1 : coast ? part + 5 : test ? testIds[part] : 0;
   const n = runs[part]?.length || 0;
   const name = drive
     ? wheelNames[part] + " wheel"
@@ -56,7 +57,13 @@ function autoPage() {
         ? axisNames[part] + " braking"
         : summary
           ? "Review constants"
-          : "Follow your path";
+          : [
+              "Check X and Y pods",
+              "Robot-oriented drive",
+              "Field-oriented drive",
+              "Hold a target pose",
+              "Follow your path",
+            ][part];
   const stageHelp = drive
     ? "Secure the chassis on a stand with all wheels clear. A short jog should spin only the selected wheel in its forward direction."
     : loc
@@ -67,21 +74,21 @@ function autoPage() {
         ? "Check the localization scale first. On a clear floor, start from rest. Each run drives for up to 1.7 s, then coasts. Return to the start before each repeat."
         : summary
           ? "Review the proposed values. Applying changes updates this project. Upload the new sketch before running again."
-          : "Use a clear floor and a tested cutoff. Align the robot at the start pose. Compare the final position against floor marks.";
-  const tabs = drive ? wheelNames : loc || coast ? axisNames : [];
+          : checkHelp();
+  const tabs = drive ? wheelNames : loc || coast ? axisNames : checks;
   const options = tabs
     .map(
       (k, i) =>
-        `<button data-part="${i}" aria-pressed="${i === part}">${k}${(drive ? checkedWheels[i] : loc ? pending[scaleKeys[i]] : runs[i].length === 3) ? " ✓" : ""}</button>`,
+        `<button data-part="${i}" aria-pressed="${i === part}">${k}${(drive ? checkedWheels[i] : loc ? pending[scaleKeys[i]] : coast && runs[i].length === 3) ? " ✓" : ""}</button>`,
     )
     .join("");
   const actions = loc
     ? `<div class="aRow"><button class="go" id="aZero">Mark zero</button><button id="aMeasure">Calculate scale</button></div>`
-    : summary
+    : summary || (test && !part)
       ? ""
       : `
  <label class="aCheck"><input type="checkbox" id="aSafe"> I tested the power cutoff and cleared the ${drive ? "wheels" : "area"}.</label>
- <div class="aRow"><button id="aPrepare" class="go">Prepare ${drive ? "jog" : test ? "route" : "run " + Math.min(n + 1, 3)}</button><button id="aAbort">Abort</button></div>
+ <div class="aRow"><button id="aPrepare" class="go">Prepare ${drive ? "jog" : test ? (part === 4 ? "route" : part === 3 ? "hold" : "drive") : "run " + Math.min(n + 1, 3)}</button><button id="aAbort">Abort</button></div>
  <p>Release D30 before preparing. Hold it only when Ready. Release to abort. D34 must be closed.</p>`;
   const items = Object.keys(pending);
   const nextReview = part + 1 === tabs.length && items.length && !coast;
@@ -101,13 +108,14 @@ function autoPage() {
   $("portal").innerHTML =
     topBar +
     `<div class="aWrap"><div class="aHead"><div><small>TITAN &nbsp; / &nbsp; MEGA 2560</small><h1>AutoTune</h1></div><div class="aRow"><span id="aState"></span><button id="aUsb">Connect USB</button></div></div>
- <div id="aFirst">First connection? <a href="#install">Install 0.4.0 and upload ChassisTune.ino →</a> Keep motor power off. Close Serial Monitor before connecting.</div>
+ <div id="aFirst">First connection? <a href="#install">Install 0.5.0 and upload ChassisTune.ino →</a> Keep motor power off. Close Serial Monitor before connecting.</div>
  <div class="aFlow">${autoSteps.map((s, i) => `<button data-step="${i}" aria-current="${i === autoStep}"><b>0${i + 1}</b>${s}</button>`).join("")}</div>
  <div class="aGrid"><div class="aCard"><div class="aRow">${options}</div>
  <h2>${name}</h2><p>${stageHelp}</p>
  ${coast ? `<div class="aRuns">${levels.map((v, i) => `<div class="${i === n ? "now" : ""}">${v}% <span>${runs[part][i] ? runs[part][i].speed.toFixed(3) + (part === 2 ? " rad/s" : " m/s") : "Run " + (i + 1)}</span></div>`).join("")}</div><p>Percent of the limited test speed, never full motor power. Keep still for 1.2 s after stopping.</p>` : ""}
  ${summary ? `<table><tr><th>Setting</th><th>Current</th><th>Proposed</th></tr>${[...new Set([...items, ...scaleKeys, ...brakeKeys, ...ffKeys, "heading"])].map((k) => `<tr><td>${labels[k]}<small>${k}</small></td><td>${c[k]}</td><td>${pending[k] ?? "—"}</td></tr>`).join("")}</table><p>Braking uses m/s² or rad/s². Feedforward and heading gain are estimates from limited trials. Review before applying. Route limits still apply.</p><div class="aRow"><button id="aApply" class="go" ${items.length ? "" : "disabled"}>Apply changes</button><button id="aDiscard">Discard proposals</button></div>` : ""}
  ${actions}
+ ${test ? checkControls() : ""}
  <div id="aResult" role="status"></div>
  ${drive ? '<div id="aInspect" hidden><button id="aGood">Correct direction</button> <button id="aFlip">Reverse this motor</button></div>' : ""}
  <div class="aRow">${coast ? '<button id="aRetry">Repeat axis</button>' : ""}${items.length && !summary && !nextReview ? '<button id="aReview">Review changes (' + items.length + ")</button>" : ""}
@@ -115,8 +123,9 @@ function autoPage() {
  <div class="aSide"><div class="aCard"><small>ROBOT TELEMETRY</small><div id="aMeters"></div>
  <svg viewBox="0 0 400 110" id="aGraph" role="img" aria-label="Latest speed samples"></svg><p id="aCaption"></p>
  <div id="aHint"></div><div id="guideError" role="alert"></div></div>
- <div class="aCard"><small>SETUP &amp; FILES</small><p>Install RoboPath 0.4.0. Upload the sketch, close Serial Monitor and connect. Hold still during startup.</p><div class="aRow"><a href="#install">Installation ↗</a><button id="aSketch">ChassisTune.ino ↓</button><button id="aSave">Save project</button><button id="aCSV">USB CSV ↓</button></div></div></div></div>
+ <div class="aCard"><small>SETUP &amp; FILES</small><p>Install RoboPath 0.5.0. Upload the sketch, close Serial Monitor and connect. Hold still during startup.</p><div class="aRow"><a href="#install">Installation ↗</a><button id="aSketch">ChassisTune.ino ↓</button><button id="aSave">Save project</button><button id="aCSV">USB CSV ↓</button></div></div></div></div>
  <div class="aFoot"><a href="#tuning">Read the tuning guide</a><a href="${["#drive-tools", "#loc-tools", "#brake-tools", "#constants", "#studio"][autoStep]}">Advanced settings ↗</a></div></div>`;
+  if (test) checkBindings();
   $("aResult").textContent = autoNote;
   if ($("aSafe")) $("aSafe").onchange = autoRefresh;
   document
@@ -158,8 +167,8 @@ function autoPage() {
     autoGo(3);
   });
   act("aApply", () => {
-    if (port || serialBusy)
-      throw Error("Save CSV and disconnect USB before applying changes.");
+    if (!verifiedBoard() || !currentData() || latest.bits & 64)
+      throw Error("Release D30 and wait for an idle board.");
     const updated = { ...c, ...pending };
     validate(updated);
     sample(updated);
@@ -209,7 +218,7 @@ function autoPage() {
   });
   act("aPrepare", () => {
     if (!canPrepare() || !$("aSafe").checked) return;
-    if (test) {
+    if (test && part === 4) {
       const path = sample(c);
       if (
         review(c, path).length ||
@@ -230,6 +239,7 @@ function autoPage() {
     shown = "";
     trail = [];
     waiting = true;
+    baseline = latest;
     $("aResult").textContent = "Waiting for the Mega…";
     if (drive) $("aInspect").hidden = true;
     benchWrite(32, coast ? levels[n] : 100);
@@ -265,6 +275,7 @@ function autoPage() {
 }
 function canPrepare() {
   return (
+    verifiedBoard() &&
     currentData() &&
     !latest.bits &&
     !waiting &&
@@ -287,6 +298,7 @@ function autoFinish() {
     return;
   }
   if (autoStep === 4) {
+    if (testMode !== 8) return finishCheck();
     const end = c.points.at(-1),
       p = capture.at(-1).pose;
     $("aResult").textContent =
@@ -348,7 +360,10 @@ function autoFinish() {
   autoPage();
 }
 function autoRefresh() {
-  if (!$("aState") || tab !== "AutoTune") return;
+  if (tab !== "AutoTune") return;
+  if (!verifiedBoard()) return connectView();
+  if (!$("aState")) return autoPage();
+  if (autoStep === 4) checkLive();
   if (autoTag !== fingerprint(c)) {
     cancelTrial();
     autoNote = "Project changed. Repeat measurements with the matching sketch.";
@@ -377,7 +392,7 @@ function autoRefresh() {
     : !alive()
       ? "Keep still. Check the USB port and ChassisTune sketch."
       : !valid
-        ? "Upload the matching 0.4.0 sketch for this project."
+        ? "Upload the matching 0.5.0 sketch for this project."
         : fault === 8
           ? "Check the MPU6050 and encoders. Reset with the robot stationary."
           : fault
@@ -392,7 +407,17 @@ function autoRefresh() {
   const vals =
     valid && !fault
       ? [
-          ...deltaPose().map((x) => x.toFixed(1)),
+          ...(autoStep === 4 &&
+          part > 0 &&
+          latest.mode === testMode &&
+          latest.phase >= 2
+            ? [
+                latest.pose[0] * 1000,
+                latest.pose[1] * 1000,
+                (latest.pose[2] * 180) / Math.PI,
+              ]
+            : deltaPose()
+          ).map((x) => x.toFixed(1)),
           ...latest.ticks
             .slice(0, 2)
             .map((v, i) => (v - baseline.ticks[i]) | 0),
@@ -400,11 +425,11 @@ function autoRefresh() {
         ]
       : [];
   $("aMeters").innerHTML = [
-    "Forward · mm",
-    "Left · mm",
+    autoStep === 4 ? "X · mm" : "Forward · mm",
+    autoStep === 4 ? "Y · mm" : "Left · mm",
     "Yaw · °",
-    "Forward ticks",
-    "Left ticks",
+    "X pod ticks",
+    "Y pod ticks",
     "Speed · m/s",
   ]
     .map((k, i) => `<div>${k}<strong>${vals[i] ?? "—"}</strong></div>`)

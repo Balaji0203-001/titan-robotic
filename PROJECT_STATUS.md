@@ -1,3 +1,9 @@
+# RoboPath 0.5.0 verification
+
+The two-pod Mega firmware now has robot-oriented drive, field-oriented drive and a bounded hold test. The dashboard checks pod travel and endpoint error. The testing.cpp host suite exercises the two drive frames at 90 degrees, directional timeout, D30 release and hold correction. The browser test injects simulated packets to check USB gating, X/Y travel, direction press and release, hold results and stale readings.
+
+No physical chassis was attached. Verify wiring, actual stopping, gyro drift, USB loss, tracking signs and motion against independent measurements before relying on results. The [setup guide](docs/Start-Here.md) gives the procedure.
+
 # RoboPath 0.4.0 verification
 
 The target is a Mega 2560 with two optical tracking wheels and an MPU6050. No physical robot was attached. Build sizes below are from Arduino AVR Boards 1.8.6 and do not include stack usage.

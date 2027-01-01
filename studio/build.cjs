@@ -67,6 +67,8 @@ if (fs.existsSync("src/ui.js")) {
           "\n" +
           read("ui.js") +
           "\n" +
+          read("testing.js") +
+          "\n" +
           read("auto.js") +
           "\n" +
           read("portal.js"),
