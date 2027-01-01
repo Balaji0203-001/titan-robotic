@@ -1,3 +1,8 @@
+## 0.3.1
+
+- Default to two 400 PPR tracking encoders with paired rising interrupts on D3/D2 and D19/D18. Older Studio projects retain their legacy mode.
+- TeamCode now uses four mecanum motors and an MPU6050. Encoder and TwoPods are passive checks.
+
 ## 0.3.0
 
 - Added mecanum tuning, dual-pod localization, MPU6050 yaw, practice USB logs and braking calibration.

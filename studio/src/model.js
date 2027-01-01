@@ -70,7 +70,15 @@ const fields = {
   integral: [0, 1],
 };
 function validate(c) {
-  for (let k of ["imuHigh", "pods", "feedback", "podP", "podS", "podMask"])
+  for (let k of [
+    "imuHigh",
+    "pods",
+    "feedback",
+    "podP",
+    "podS",
+    "podMode",
+    "podMask",
+  ])
     if (!Number.isInteger(c[k])) throw Error(k + " requires a whole number");
   if (!c.pods && !c.feedback)
     throw Error("Select at least one localization source");
@@ -283,13 +291,10 @@ function generate(c, bench = false) {
       "};",
     " for(int i=0;i<c.n;i++){",
     "  auto &w=c.w[i];",
-    "  w.ppr=" +
-      c.ppr +
-      "; w.mode=" +
-      c.mode +
-      "; w.ratio=" +
-      c.ratio +
-      "; w.maxRPM=" +
+    (c.feedback
+      ? "  w.ppr=" + c.ppr + "; w.mode=" + c.mode + "; w.ratio=" + c.ratio + ";"
+      : "") +
+      "  w.maxRPM=" +
       c.rpm +
       "*trim[i];",
     "  w.inverted=(" + c.invert + ">>i)&1; w.reverse=(" + c.reverse + ">>i)&1;",
@@ -342,6 +347,7 @@ function generate(c, bench = false) {
         "; pods.perpendicular.ppr=" +
         c.podS +
         ";",
+      " pods.parallel.mode=pods.perpendicular.mode=" + podFactor(c) + ";",
       " pods.parallel.radius=" +
         c.podD +
         "/2000.0f; pods.perpendicular.radius=" +
@@ -372,7 +378,9 @@ function generate(c, bench = false) {
         ")||!robot.useStopPin(34))return;",
       c.feedback
         ? " rp::megaPods().begin(robot);"
-        : " // Parallel A/B: D2/D26. Lateral A/B: D3/D27. Rising edge.",
+        : c.podMode === 2
+          ? " // Optical x2. Forward A/B D3/D2, left A/B D19/D18. Reserve UART1."
+          : " // Parallel A/B: D2/D26. Lateral A/B: D3/D27. Rising edge.",
     );
   }
   if (bench) {

@@ -758,8 +758,9 @@ footer {
   imuHigh: 0,
   pods: 1,
   feedback: 0,
-  podP: 600,
-  podS: 600,
+  podMode: 2,
+  podP: 400,
+  podS: 400,
   podD: 50,
   sideD: 50,
   podMask: 0,
@@ -791,6 +792,7 @@ const bounds = {
   imuHigh: [0, 1],
   pods: [0, 1],
   feedback: [0, 1],
+  podMode: [1, 2],
   podP: [1, 10000],
   podS: [1, 10000],
   podD: [5, 300],
@@ -884,15 +886,18 @@ function fitLog(rows) {
   return { speed, drift };
 }
 
+function podFactor(c) {
+  return c.feedback ? 1 : c.podMode;
+}
 function podOffsets(c, da, db, degrees) {
   if (!Number.isFinite(da + db + degrees) || Math.abs(degrees) < 60)
     throw Error("Rotate in place at least 60° after calibrating distances.");
   let h = (degrees * Math.PI) / 180;
   return [
     (-(c.podMask & 1 ? -1 : 1) * da * c.podD * Math.PI * c.forwardScale) /
-      (c.podP * h),
+      (c.podP * podFactor(c) * h),
     ((c.podMask & 2 ? -1 : 1) * db * c.sideD * Math.PI * c.leftScale) /
-      (c.podS * h),
+      (c.podS * podFactor(c) * h),
   ].map((x) => +x.toFixed(2));
 }
 
@@ -1427,7 +1432,15 @@ const fields = {
   integral: [0, 1],
 };
 function validate(c) {
-  for (let k of ["imuHigh", "pods", "feedback", "podP", "podS", "podMask"])
+  for (let k of [
+    "imuHigh",
+    "pods",
+    "feedback",
+    "podP",
+    "podS",
+    "podMode",
+    "podMask",
+  ])
     if (!Number.isInteger(c[k])) throw Error(k + " requires a whole number");
   if (!c.pods && !c.feedback)
     throw Error("Select at least one localization source");
@@ -1640,13 +1653,10 @@ function generate(c, bench = false) {
       "};",
     " for(int i=0;i<c.n;i++){",
     "  auto &w=c.w[i];",
-    "  w.ppr=" +
-      c.ppr +
-      "; w.mode=" +
-      c.mode +
-      "; w.ratio=" +
-      c.ratio +
-      "; w.maxRPM=" +
+    (c.feedback
+      ? "  w.ppr=" + c.ppr + "; w.mode=" + c.mode + "; w.ratio=" + c.ratio + ";"
+      : "") +
+      "  w.maxRPM=" +
       c.rpm +
       "*trim[i];",
     "  w.inverted=(" + c.invert + ">>i)&1; w.reverse=(" + c.reverse + ">>i)&1;",
@@ -1699,6 +1709,7 @@ function generate(c, bench = false) {
         "; pods.perpendicular.ppr=" +
         c.podS +
         ";",
+      " pods.parallel.mode=pods.perpendicular.mode=" + podFactor(c) + ";",
       " pods.parallel.radius=" +
         c.podD +
         "/2000.0f; pods.perpendicular.radius=" +
@@ -1729,7 +1740,9 @@ function generate(c, bench = false) {
         ")||!robot.useStopPin(34))return;",
       c.feedback
         ? " rp::megaPods().begin(robot);"
-        : " // Parallel A/B: D2/D26. Lateral A/B: D3/D27. Rising edge.",
+        : c.podMode === 2
+          ? " // Optical x2. Forward A/B D3/D2, left A/B D19/D18. Reserve UART1."
+          : " // Parallel A/B: D2/D26. Lateral A/B: D3/D27. Rising edge.",
     );
   }
   if (bench) {
@@ -1826,7 +1839,7 @@ const rulePages = [
   ],
   [
     "Workflow",
-    "1. Open the standalone Studio file. Solo opens a Red TR route from the inside ground start toward the Sky grid, stopping short. It does not acquire an object. Team selection mirrors the route and heading. A and B are local labels for outside and inside zones. Assign the other robot a different start. Selecting BR loads a stairs approach. Retry loads a separate L1 example. Undo reverts a selection. Study allows inspection without export.\n2. Measure actual wheel geometry and enter it under Robot in metres. Use Solo for the full starting envelope, including protrusions. Defaults are illustrative. The footprint is centered on the tracked pose and remains rectangular and fixed throughout the route. Path coordinates use metres internally and mm in the numerical editor. Set heading in degrees from +X, positive CCW.\n3. Paths supports five connected segments. Keep each estimated segment below 20 seconds. The trace compares nominal and simulated positions. Speed, braking, heading lag and slip require validation. To plan on a surveyed image, switch to Custom bench field. Custom mode disables competition checks and retains the older serial examples. Never use those controls in a match.\n4. Check each flag before exporting. A green line indicates no conflict found at sampled poses. It does not prove a safe or legal trajectory. The simulator checks oriented rectangles at both planned and modeled positions with planned heading. It checks field edges, dividers, opponent territory, initial Sky footprints, occupied building spots entered in Score, pillars, starts and selected level transitions. No continuous collision proof, robot-to-robot prediction, payload sweep, actual Earth layout or changing mechanism projection. The conservative export policy blocks stairs, ramps and L2 until hardware-specific transitions are available. These are software restrictions. The rules allow some of these maneuvers.\n5. Review the generated sketch with power isolated. Use the matching 0.3.0 library. Do not mix branch-specific pin assignments. The generated code is a drive-only demonstration. It uses no serial commands, radio stack or TR\u2013BR link. The old ESP32 bridge and all legacy examples are bench tools.\n6. Score is an offline practice ledger. Select correct layers bottom up and record valid transfers by physical ID once. Editing earlier entries is a manual correction. Use Undo to reverse mistaken entries, especially if they unlocked the permanent mandate. Lowercase Sky retains its previous credit after a neutral flip. Visible-color tie count excludes it. The ledger trusts operator observations of releases, validity, contact, timing and stable first enshrinement. It cannot adjudicate violations. Save JSON to preserve the ledger, route and settings."
+    "1. Open the standalone Studio file. Solo opens a Red TR route from the inside ground start toward the Sky grid, stopping short. It does not acquire an object. Team selection mirrors the route and heading. A and B are local labels for outside and inside zones. Assign the other robot a different start. Selecting BR loads a stairs approach. Retry loads a separate L1 example. Undo reverts a selection. Study allows inspection without export.\n2. Measure actual wheel geometry and enter it under Robot in metres. Use Solo for the full starting envelope, including protrusions. Defaults are illustrative. The footprint is centered on the tracked pose and remains rectangular and fixed throughout the route. Path coordinates use metres internally and mm in the numerical editor. Set heading in degrees from +X, positive CCW.\n3. Paths supports five connected segments. Keep each estimated segment below 20 seconds. The trace compares nominal and simulated positions. Speed, braking, heading lag and slip require validation. To plan on a surveyed image, switch to Custom bench field. Custom mode disables competition checks and retains the older serial examples. Never use those controls in a match.\n4. Check each flag before exporting. A green line indicates no conflict found at sampled poses. It does not prove a safe or legal trajectory. The simulator checks oriented rectangles at both planned and modeled positions with planned heading. It checks field edges, dividers, opponent territory, initial Sky footprints, occupied building spots entered in Score, pillars, starts and selected level transitions. No continuous collision proof, robot-to-robot prediction, payload sweep, actual Earth layout or changing mechanism projection. The conservative export policy blocks stairs, ramps and L2 until hardware-specific transitions are available. These are software restrictions. The rules allow some of these maneuvers.\n5. Review the generated sketch with power isolated. Use the matching 0.3.1 library. Do not mix branch-specific pin assignments. The generated code is a drive-only demonstration. It uses no serial commands, radio stack or TR\u2013BR link. The old ESP32 bridge and all legacy examples are bench tools.\n6. Score is an offline practice ledger. Select correct layers bottom up and record valid transfers by physical ID once. Editing earlier entries is a manual correction. Use Undo to reverse mistaken entries, especially if they unlocked the permanent mandate. Lowercase Sky retains its previous credit after a neutral flip. Visible-color tie count excludes it. The ledger trusts operator observations of releases, validity, contact, timing and stable first enshrinement. It cannot adjudicate violations. Save JSON to preserve the ledger, route and settings."
   ],
   [
     "Drawing register",
@@ -2322,8 +2335,22 @@ function tunePanel(p, inputs) {
     html +=
       '<h3>2 · Localization</h3><label>Feedback<select id="sensors"><option value="pods">2 pods + MPU6050</option><option value="all">Pods + motor encoders</option><option value="drive">Drive encoders only</option></select></label>';
     if (c.pods) {
+      if (!c.feedback)
+        html +=
+          '<label>Encoder wiring<select id="podMode"><option value="2">Optical ×2</option><option value="1">Legacy ×1</option></select></label>';
+      const pins = c.feedback
+        ? "A/B D53/D49 and D51/D48"
+        : c.podMode === 2
+          ? "White A / green B · forward D3/D2 · left D19/D18. Both rising edges. Keep Serial1 off."
+          : "Forward A/B D2/D26 · left D3/D27. A rising only.";
       html +=
-        "<p>Use the measured tracking wheel diameters and pulses per wheel revolution at ×1. MPU6050 Z axis up. Confirm positive forward, left and CCW.</p>" +
+        "<p>" +
+        pins +
+        "</p><div id=podCounts>" +
+        c.podP * podFactor(c) +
+        " forward · " +
+        c.podS * podFactor(c) +
+        " left ticks/rev</div><p>Enter pulses per wheel turn on one channel. The multiplier is automatic. MPU6050 Z up. Check positive forward, left and CCW.</p>" +
         inputs({
           podD: "Forward Ø · mm",
           sideD: "Side Ø · mm",
@@ -2473,6 +2500,13 @@ function tunePanel(p, inputs) {
         change(() => (c[el.dataset.mask] ^= 1 << Number(el.dataset.wheel)))),
   );
   if ($("sensors")) {
+    if ($("podMode")) {
+      $("podMode").value = c.podMode;
+      $("podMode").onchange = (e) =>
+        change(() => {
+          c.podMode = +e.target.value;
+        });
+    }
     $("sensors").value = c.pods ? (c.feedback ? "all" : "pods") : "drive";
     $("sensors").onchange = (e) =>
       change(() => {
@@ -2675,7 +2709,7 @@ $("json").onchange = async (e) => {
     let t = await file.text();
     change(() => {
       if (port || socket) throw Error("Disconnect the bench link first");
-      c = { ...defaults, pods: 0, feedback: 1, ...JSON.parse(t) };
+      c = { ...defaults, pods: 0, podMode: 1, feedback: 1, ...JSON.parse(t) };
       selected = 0;
     });
     e.target.value = "";
@@ -2980,7 +3014,7 @@ function panel() {
       "<ol><li>Install RoboPath.zip through Arduino IDE. Select Mega 2560.</li><li>Measure geometry and wheel RPM at the configured PWM cap. Verify direction and counts on a stand.</li><li>Set arena dimensions, edit your route and inspect playback. Check clearance independently.</li><li>Review the exported sketch and wiring guide. Use an independent power cutoff and NC stop input D34 to ground.</li><li>Studio uses the bridge USB port. Generated sketches accept A on the separate Mega USB console to start once and ! to stop. Never rely on wireless stop alone.</li></ol>";
   if (c.solo && tab === "Guide")
     p.innerHTML =
-      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.3.0 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
+      "<h2>Drive-only prototype</h2><p>Verify all measurements before export. Install the 0.3.1 ZIP and open StudioRun.ino on a Mega. No wireless or USB commands are accepted by Solo sketches.</p><p>D30 local start. D31 opens to freeze. After restoring D31, release then press D32 to resume with referee permission. Use an independent hardwired red STOP on each robot. D34 is only its feedback.</p><p>Automatic timing is a backup. Stop at the referee buzzer. Any added mechanism must freeze and stop independently. No TR–BR communication.</p>";
   if (c.solo && tab === "Telemetry")
     p.innerHTML =
       "<p>Bench link unavailable in the Solo profile. Rule 11 restricts communication. Rule 12.2 prohibits a remote emergency stop.</p>";

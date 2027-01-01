@@ -36,8 +36,8 @@ int main() {
     auto t=k.forward(d);
     imu.h+=t.h;
     x+=t.x; y+=t.y;
-    robot.parallelCount.ticks=uint32_t(lround(x*600/(.05*rp::pi)));
-    robot.sideCount.ticks=uint32_t(lround(y*600/(.05*rp::pi)));
+    robot.parallelCount.ticks=uint32_t(lround(x*800/(.05*rp::pi)));
+    robot.sideCount.ticks=uint32_t(lround(y*800/(.05*rp::pi)));
     robot.step(.01f, rp::Pose());
   }
   auto result=robot.getPose();

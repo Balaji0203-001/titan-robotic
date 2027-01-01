@@ -1,4 +1,4 @@
-// No fabricated calibration. Uses live encoder and drive-odometry values.
+// No fabricated calibration. Uses live encoder and tracking-pod values.
 // Real field measurements must be compared with telemetry before tuning.
 void selectTuneMode(uint8_t mode){
  if(mode>3)return;
@@ -6,8 +6,8 @@ void selectTuneMode(uint8_t mode){
  tuneMode=mode;
  if(mode==0)Serial.println(F("Normal TeamCode mode"));
  if(mode==1){
-  Serial.println(F("DRIVETRAIN: verify direction, wheel speed and deadband."));
-  Serial.println(F("Use F/L/O and log wheel rad/s; existing MotorTest provides raw tests."));
+  Serial.println(F("DRIVETRAIN: verify direction and deadband."));
+  Serial.println(F("Use an external tachometer for motor RPM. No motor encoders."));
  }
  if(mode==2){
   Serial.println(F("LOCALIZATION: measure real travel and angle independently."));
@@ -21,9 +21,7 @@ void selectTuneMode(uint8_t mode){
 }
 void printTuningValues(){
  Serial.print(F("position="));Serial.print(robot.tuning.position,4);
- Serial.print(F(" heading="));Serial.print(robot.tuning.heading,4);
- Serial.print(F(" wheel="));Serial.print(robot.tuning.wheel,5);
- Serial.print(F(" integral="));Serial.println(robot.tuning.integral,5);
+ Serial.print(F(" heading="));Serial.println(robot.tuning.heading,4);
 }
 void startTuneTrial(char key){
  if(!tuneMode||!robot.armed()||robot.isBusy()){
@@ -40,8 +38,6 @@ void adjustTuning(char key){
   Serial.println(F("DISARM before gain adjustment"));return;
  }
  rp::Tuning old=robot.tuning;
- if(key=='+')robot.tuning.wheel+=.001f;
- if(key=='-')robot.tuning.wheel-=.001f;
  if(key=='[')robot.tuning.heading-=.1f;
  if(key==']')robot.tuning.heading+=.1f;
  if(key=='{')robot.tuning.position-=.1f;
@@ -69,7 +65,7 @@ void printTuneTelemetry(){
  last=now;
  Pose p=robot.getPose(),v=robot.getVelocity();
  // T,mode,x_m,y_m,heading_deg,vx_mps,vy_mps,yaw_radps,progress,
- // wheel0_radps,wheel1_radps,wheel2_radps,fault,overruns
+ // forward_ticks,left_ticks,fault,overruns
  Serial.print(F("T,"));Serial.print(tuneMode);
  Serial.print(',');Serial.print(p.x,4);
  Serial.print(',');Serial.print(p.y,4);
@@ -78,7 +74,8 @@ void printTuneTelemetry(){
  Serial.print(',');Serial.print(v.y,4);
  Serial.print(',');Serial.print(v.h,4);
  Serial.print(',');Serial.print(robot.getPathProgress(),3);
- for(uint8_t i=0;i<3;i++){Serial.print(',');Serial.print(robot.measured[i],3);}
+ Serial.print(',');Serial.print(robot.parallelCount.read());
+ Serial.print(',');Serial.print(robot.sideCount.read());
  Serial.print(',');Serial.print(int(robot.fault()));
  Serial.print(',');Serial.println(robot.overruns());
 }

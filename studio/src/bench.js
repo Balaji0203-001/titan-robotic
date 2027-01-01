@@ -287,8 +287,22 @@ function tunePanel(p, inputs) {
     html +=
       '<h3>2 · Localization</h3><label>Feedback<select id="sensors"><option value="pods">2 pods + MPU6050</option><option value="all">Pods + motor encoders</option><option value="drive">Drive encoders only</option></select></label>';
     if (c.pods) {
+      if (!c.feedback)
+        html +=
+          '<label>Encoder wiring<select id="podMode"><option value="2">Optical ×2</option><option value="1">Legacy ×1</option></select></label>';
+      const pins = c.feedback
+        ? "A/B D53/D49 and D51/D48"
+        : c.podMode === 2
+          ? "White A / green B · forward D3/D2 · left D19/D18. Both rising edges. Keep Serial1 off."
+          : "Forward A/B D2/D26 · left D3/D27. A rising only.";
       html +=
-        "<p>Use the measured tracking wheel diameters and pulses per wheel revolution at ×1. MPU6050 Z axis up. Confirm positive forward, left and CCW.</p>" +
+        "<p>" +
+        pins +
+        "</p><div id=podCounts>" +
+        c.podP * podFactor(c) +
+        " forward · " +
+        c.podS * podFactor(c) +
+        " left ticks/rev</div><p>Enter pulses per wheel turn on one channel. The multiplier is automatic. MPU6050 Z up. Check positive forward, left and CCW.</p>" +
         inputs({
           podD: "Forward Ø · mm",
           sideD: "Side Ø · mm",
@@ -438,6 +452,13 @@ function tunePanel(p, inputs) {
         change(() => (c[el.dataset.mask] ^= 1 << Number(el.dataset.wheel)))),
   );
   if ($("sensors")) {
+    if ($("podMode")) {
+      $("podMode").value = c.podMode;
+      $("podMode").onchange = (e) =>
+        change(() => {
+          c.podMode = +e.target.value;
+        });
+    }
     $("sensors").value = c.pods ? (c.feedback ? "all" : "pods") : "drive";
     $("sensors").onchange = (e) =>
       change(() => {

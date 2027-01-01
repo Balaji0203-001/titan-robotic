@@ -34,17 +34,18 @@ void setup(){
  const float trim[4]={1,1,1,1};
  for(int i=0;i<c.n;i++){
   auto &w=c.w[i];
-  w.ppr=600; w.mode=1; w.ratio=1; w.maxRPM=120*trim[i];
+  w.maxRPM=120*trim[i];
   w.inverted=(0>>i)&1; w.reverse=(0>>i)&1;
  }
- pods.parallel.ppr=600; pods.perpendicular.ppr=600;
+ pods.parallel.ppr=400; pods.perpendicular.ppr=400;
+ pods.parallel.mode=pods.perpendicular.mode=2;
  pods.parallel.radius=50/2000.0f; pods.perpendicular.radius=50/2000.0f;
  pods.parallel.reverse=false; pods.perpendicular.reverse=false;
  pods.headingSign=1; pods.parallelY=0/1000.0f; pods.lateralX=0/1000.0f;
  imu.address=0x68; imu.bias=0*rp::deg;
  if(!imu.begin()||!pods.begin(imu)){robot.emergencyStop();return;}
  if(!robot.begin(c,profile,&pods,false)||!robot.useStopPin(34))return;
- // Parallel A/B: D2/D26. Lateral A/B: D3/D27. Rising edge.
+ // Optical x2. Forward A/B D3/D2, left A/B D19/D18. Reserve UART1.
  robot.tuning.position=2;
  robot.tuning.heading=3;
  robot.tuning.wheel=0.018;

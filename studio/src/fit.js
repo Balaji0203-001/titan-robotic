@@ -22,8 +22,9 @@ const defaults = {
   imuHigh: 0,
   pods: 1,
   feedback: 0,
-  podP: 600,
-  podS: 600,
+  podMode: 2,
+  podP: 400,
+  podS: 400,
   podD: 50,
   sideD: 50,
   podMask: 0,
@@ -55,6 +56,7 @@ const bounds = {
   imuHigh: [0, 1],
   pods: [0, 1],
   feedback: [0, 1],
+  podMode: [1, 2],
   podP: [1, 10000],
   podS: [1, 10000],
   podD: [5, 300],
@@ -148,14 +150,17 @@ function fitLog(rows) {
   return { speed, drift };
 }
 
+function podFactor(c) {
+  return c.feedback ? 1 : c.podMode;
+}
 function podOffsets(c, da, db, degrees) {
   if (!Number.isFinite(da + db + degrees) || Math.abs(degrees) < 60)
     throw Error("Rotate in place at least 60° after calibrating distances.");
   let h = (degrees * Math.PI) / 180;
   return [
     (-(c.podMask & 1 ? -1 : 1) * da * c.podD * Math.PI * c.forwardScale) /
-      (c.podP * h),
+      (c.podP * podFactor(c) * h),
     ((c.podMask & 2 ? -1 : 1) * db * c.sideD * Math.PI * c.leftScale) /
-      (c.podS * h),
+      (c.podS * podFactor(c) * h),
   ].map((x) => +x.toFixed(2));
 }

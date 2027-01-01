@@ -2,6 +2,26 @@
 
 These are software defaults, subject to the exact board revisions. Disconnect motor power during wiring, programming and sensor tests. Use a rated independent power cutoff that removes energy from drives and mechanisms even during an MCU hang. Secure the chassis and any loads. Fit appropriate fusing, conductors and driver cooling for the measured stall currents. Provide hardware pull-downs to keep PWM inactive at reset. Validate logic levels against the exact datasheets before connection.
 
+## Optical encoder quick check · Mega 2560
+
+Disconnect motor power. In Arduino IDE install RoboPath 0.3.1 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
+
+| Tracking wheel | White A | Green B |
+|---|---|---|
+| Forward | D3 | D2 |
+| Left / sideways | D19 | D18 |
+
+Both inputs use pull-ups. Verify power, signal voltage and wire colours against your specific encoder label. Reserve D18/D19 for the encoder and leave Serial1 disabled. The MPU6050 uses D20/D21. The two encoders measure free tracking wheels, not motor RPM.
+
+1. Send Z with both wheels stationary. Rotate only the forward shaft one complete turn. Expect approximately +800 or −800 in the first column and zero in the second. Return to the mark in reverse and check that the count returns near zero. Repeat with the left wheel using the second column.
+2. The decoder counts A rising and B rising, so 400 pulses per channel give 800 ticks per direct shaft revolution. Enter **400** for PPR. If the wheel is geared, account for shaft turns per wheel revolution. A 50 mm direct-drive tracking wheel should report about 157.1 mm per revolution.
+3. In **Tuning → Localization**, choose **2 pods + MPU6050** and **Optical ×2**. Older JSON files default to Legacy ×1. Change both PPR fields to 400 and enter the actual pod diameters. Export and upload ChassisTune again. Close Serial Monitor before connecting USB.
+4. Push the robot forward and then left separately. If the reported travel is negative, use Reverse forward or Reverse left in Studio, or the corresponding REVERSE setting in TeamCode. Raw ticks remain uncorrected. If the wrong column moves, check the wheel assignments. Stop and investigate intermittent or missing counts before powered tests.
+
+## Legacy drive-wheel feedback examples only
+
+Do not combine this older table with the optical pod wiring above.
+
 | Wheel | Mega PWM → MD30C PWM | Mega DIR → MD30C DIR | Encoder A → Mega | Encoder B → Mega |
 |---|---:|---:|---:|---:|
 |1|5|22|2|26|
@@ -22,9 +42,9 @@ Use only the first three rows for tri-omni. Select the driver's external sign-ma
 
 ## Encoder electrical variants
 
-Read the Orange model label. Open collector needs pull-ups to a permitted receiver rail, chosen for sink current and edge rise time. Push-pull requires compatible levels or a translator. Differential A± and B± require a matching line receiver and appropriate termination. Never tie negative pairs to ground by assumption. Verify A/B phase at the receiver with a scope. Inputs use no internal pull-up.
+Read the Orange model label. Open collector needs pull-ups to a permitted receiver rail, chosen for sink current and edge rise time. Push-pull requires compatible levels or a translator. Differential A± and B± require a matching line receiver and appropriate termination. Never tie negative pairs to ground by assumption. Verify A/B phase at the receiver with a scope. The drive-wheel examples use plain inputs. Optical ×2 uses INPUT_PULLUP.
 
-D2, D3, D18–21 provide six external interrupt lines. Serial1 uses 18/19. I²C uses 20/21. The default robot counts A rising or both A edges and reads B by port. The standalone x4 decoder needs both edges on both pins, with prev initialized to (A<<1)|B. It detects skipped Gray states, not all losses. x4 is rejected by the default binding. Seven encoders with I²C exceed this plan. Use external quadrature counters or separately validated ESP32 PCNT offload. A grouped pin-change ISR would need a port snapshot, XOR and bounded dispatch. Neither alternative is implemented here.
+D2, D3, D18–21 provide six external interrupt lines. Serial1 uses 18/19. I²C uses 20/21. The legacy drive encoder binding counts A rising or both A edges and reads B by port. The standalone x4 decoder needs both edges on both pins, with prev initialized to (A<<1)|B. It detects skipped Gray states, not all losses. x4 is rejected by the default binding. Seven encoders with I²C exceed this plan. Use external quadrature counters or separately validated ESP32 PCNT offload. A grouped pin-change ISR would need a port snapshot, XOR and bounded dispatch. Neither alternative is implemented here.
 
 At 600 PPR and 2750 shaft rpm expect 27,500 events/s per encoder at ×1, 55,000 at ×2 and 110,000 at ×4. Four ×1 channels leave about 145 CPU cycles per event at 16 MHz before control tasks. This is a budget calculation, not a sustainable rating. For high speeds prefer hardware counters until measured.
 

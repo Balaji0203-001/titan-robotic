@@ -43,7 +43,8 @@ if (fs.existsSync("src/ui.js")) {
         () =>
           model +
           "\n" +
-          (!process.argv.includes("--pages") && fs.existsSync("src/rules.local.json")
+          (!process.argv.includes("--pages") &&
+          fs.existsSync("src/rules.local.json")
             ? "const rulePages=" +
               JSON.stringify(JSON.parse(read("rules.local.json"))).replaceAll(
                 "<",
@@ -154,7 +155,14 @@ for (let [name, cfg] of Object.entries({
 
 fs.mkdirSync("generated/ChassisTune", { recursive: true });
 fs.writeFileSync("generated/ChassisTune/ChassisTune.ino", generate(demo, true));
-assert.deepEqual(podOffsets(demo, -600, 300, 90), [100, 50]);
+assert(!generate(demo).includes("w.ppr="));
+assert.deepEqual(podOffsets(demo, -800, 400, 90), [100, 50]);
+assert.match(generate(demo), /parallel.mode=pods.perpendicular.mode=2;/);
+assert.match(
+  generate({ ...demo, feedback: 1 }),
+  /parallel.mode=pods.perpendicular.mode=1;/,
+);
+assert.deepEqual(podOffsets({ ...demo, podMode: 1 }, -400, 200, 90), [100, 50]);
 assert.equal(corrected(1, 1000, 800), 1.25);
 assert.throws(() => corrected(1, 90, -90));
 assert(Math.abs(stopping(0.2, 0.048, 0.04) - 0.5) < 1e-6);

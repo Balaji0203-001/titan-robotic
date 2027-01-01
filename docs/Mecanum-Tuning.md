@@ -1,17 +1,17 @@
-# RoboPath 0.3.0 • Mecanum commissioning
+# RoboPath 0.3.1 • Mecanum commissioning
 
-Use a Mega 2560 with four PWM/DIR motor drivers, two perpendicular free tracking wheels and a flat MPU6050. Pose feedback corrects the path. There is no individual motor speed feedback. The example dimensions, 600 pulses per revolution, 50 mm pods, RPM, gains and zero offsets are placeholders.
+Use a Mega 2560 with four PWM/DIR motor drivers, two perpendicular free tracking wheels and a flat MPU6050. Pose feedback corrects the path. There is no individual motor speed feedback. The example dimensions, 50 mm pods, RPM, gains and zero offsets are placeholders.
 
 ## Get started with motor power isolated
 
-Install RoboPath-0.3.0.zip in Arduino IDE using Sketch → Include Library → Add .ZIP Library. Select Arduino Mega or Mega 2560. Open RoboPath-Tuning.html in desktop Chrome or Edge. In a source checkout, run `cd studio && node build.cjs` and open dist/RoboPathStudio.html. Choose **Tuning**. Enter the measured drivetrain and localization settings before downloading ChassisTune.ino. Put it in a ChassisTune folder and upload. Close Serial Monitor and select **Connect USB** on the Mega port. The practice sketch uses 115200 baud.
+Install RoboPath-0.3.1.zip in Arduino IDE using Sketch → Include Library → Add .ZIP Library. Select Arduino Mega or Mega 2560. Open index.html in desktop Chrome or Edge. In a source checkout, run `cd studio && node build.cjs` and open dist/RoboPathStudio.html. Choose **Tuning**. Enter the measured drivetrain and localization settings before downloading ChassisTune.ino. Put it in a ChassisTune folder and upload. Close Serial Monitor and select **Connect USB** on the Mega port. The practice sketch uses 115200 baud.
 
 | Connection | Mega pins |
 |---|---|
 | Front left, front right, rear left, rear right | PWM D5, D6, D7, D8 respectively |
 | Same wheel order | DIR D22, D23, D24, D25 |
-| Forward tracking wheel | A D2, B D26 |
-| Side tracking wheel | A D3, B D27 |
+| Forward tracking wheel | White A D3, green B D2 |
+| Side tracking wheel | White A D19, green B D18 |
 | MPU6050, Z up | SDA D20, SCL D21, 0x68 or AD0 high 0x69 |
 | Practice hold switch | D30 normally open to GND |
 | Independent stop auxiliary contact | D34 normally closed to GND, opens on stop |
@@ -19,6 +19,22 @@ Install RoboPath-0.3.0.zip in Arduino IDE using Sketch → Include Library → A
 Check the actual breakout supply, signal levels, pull-ups and common reference before wiring. Use compatible level translation where needed. Provide a separate accessible hardwired motor power cutoff and test it before powered work. D34 only reports its state. Never rely on USB, software limits or odometry to stop a runaway chassis. Keep people outside the travel area and secure cables.
 
 **After changing the profile or path**, save JSON, disconnect USB in Studio, export ChassisTune.ino again, upload with motor power isolated and reconnect. A profile mismatch blocks trials. Mark zero again for each measurement. Older JSON may select motor encoders. Verify **2 pods + MPU6050**.
+
+## Optical encoder quick check · Mega 2560
+
+Disconnect motor power. In Arduino IDE install RoboPath 0.3.1 and open **File → Examples → RoboPath → Encoder**. Select Mega 2560, upload, then open Serial Monitor at **115200 baud**. No IMU is required for this test.
+
+| Tracking wheel | White A | Green B |
+|---|---|---|
+| Forward | D3 | D2 |
+| Left / sideways | D19 | D18 |
+
+Both inputs use pull-ups. Verify power, signal voltage and wire colours against your specific encoder label. Reserve D18/D19 for the encoder and leave Serial1 disabled. The MPU6050 uses D20/D21. The two encoders measure free tracking wheels, not motor RPM.
+
+1. Send Z with both wheels stationary. Rotate only the forward shaft one complete turn. Expect approximately +800 or −800 in the first column and zero in the second. Return to the mark in reverse and check that the count returns near zero. Repeat with the left wheel using the second column.
+2. The decoder counts A rising and B rising, so 400 pulses per channel give 800 ticks per direct shaft revolution. Enter **400** for PPR. If the wheel is geared, account for shaft turns per wheel revolution. A 50 mm direct-drive tracking wheel should report about 157.1 mm per revolution.
+3. In **Tuning → Localization**, choose **2 pods + MPU6050** and **Optical ×2**. Older JSON files default to Legacy ×1. Change both PPR fields to 400 and enter the actual pod diameters. Export and upload ChassisTune again. Close Serial Monitor before connecting USB.
+4. Push the robot forward and then left separately. If the reported travel is negative, use Reverse forward or Reverse left in Studio, or the corresponding REVERSE setting in TeamCode. Raw ticks remain uncorrected. If the wrong column moves, check the wheel assignments. Stop and investigate intermittent or missing counts before powered tests.
 
 ## 1. Drivetrain
 

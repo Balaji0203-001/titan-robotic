@@ -4,6 +4,7 @@
 #include "drivetrain/Drive.h"
 #include "localization/Odometry.h"
 #include "localization/Tracking.h"
+#include "localization/OpticalPair.h"
 #include "pathing/Path.h"
 #include "storage/Tuning.h"
 namespace rp {
@@ -182,6 +183,32 @@ public:
       fail(CONFIG);
       return false;
     }
+    if (tracking) {
+      uint8_t mode = tracking->parallel.mode;
+      bool opticalPair = mode == 2 && !useWheelEncoders;
+      if (mode != tracking->perpendicular.mode || (mode != 1 && !opticalPair) ||
+          (opticalPair && c.serial1)) {
+        fail(CONFIG);
+        return false;
+      }
+#if defined(ARDUINO) && !defined(__AVR_ATmega2560__)
+      if (opticalPair) {
+        fail(CONFIG);
+        return false;
+      }
+#endif
+      if (!useWheelEncoders) {
+        for (uint8_t i=0; i<c.n; ++i) {
+          uint8_t pins[] = {c.w[i].pwm, c.w[i].dir};
+          for (uint8_t pin : pins)
+            if (pin == 2 || pin == 3 || (opticalPair ? (pin == 18 || pin == 19)
+                                                      : (pin == 26 || pin == 27))) {
+              fail(CONFIG);
+              return false;
+            }
+        }
+      }
+    }
     pods = tracking;
     wheelFeedback = useWheelEncoders;
     cfg = c;
@@ -209,7 +236,11 @@ public:
 #endif
     }
 #ifdef __AVR__
-    if (pods && !wheelFeedback) {
+#if defined(__AVR_ATmega2560__)
+    if (pods && !wheelFeedback && pods->parallel.mode == 2)
+      optical::begin(parallelCount, sideCount);
+#endif
+    if (pods && !wheelFeedback && pods->parallel.mode == 1) {
       for (uint8_t i = 0; i < 2; i++) {
         uint8_t a = 2 + i, b = 26 + i;
         pinMode(a, INPUT);
@@ -361,8 +392,13 @@ public:
       return;
     }
     if (pods) {
-      podA = parallelCount.read();
-      podB = sideCount.read();
+#ifdef __AVR__
+      ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
+#endif
+      {
+        podA = parallelCount.read();
+        podB = sideCount.read();
+      }
       if (!pods->read(podA, podB, dt, cal.forwardScale, cal.leftScale,
                       cal.yawScale, delta)) {
         fail(SENSOR);
@@ -418,7 +454,11 @@ public:
       }
     }
     Pose mix = command;
-    if (pods && !wheelFeedback) {
+#if defined(__AVR_ATmega2560__)
+    if (pods && !wheelFeedback && pods->parallel.mode == 2)
+      optical::begin(parallelCount, sideCount);
+#endif
+    if (pods && !wheelFeedback && pods->parallel.mode == 1) {
       mix.x *= cal.forwardFF;
       mix.y *= cal.leftFF;
       mix.h *= cal.turnFF;

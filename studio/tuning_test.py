@@ -12,6 +12,10 @@ with sync_playwright() as pw:
     assert p.is_disabled('#trial')
     p.screenshot(path='/tmp/wizard.png')
     p.click('#stage1')
+    assert "800 forward" in p.inner_text('#podCounts')
+    p.select_option('#podMode','1')
+    assert "400 forward" in p.inner_text('#podCounts')
+    p.select_option('#podMode','2')
     p.fill('#reported','800')
     p.click('#applyScale')
     assert p.evaluate('c.forwardScale')==1.25
@@ -48,7 +52,7 @@ with sync_playwright() as pw:
     p.evaluate("inject(fingerprint(c),200,0);baseline=latest;inject(fingerprint(c),6200,0,Math.PI/60,0,0,128)")
     p.click('#bias')
     assert abs(p.evaluate('c.bias')-.5)<.0001
-    p.evaluate("inject(fingerprint(c),6300,0);baseline=latest;inject(fingerprint(c),8300,0,Math.PI/2,-480,300,128)")
+    p.evaluate("inject(fingerprint(c),6300,0);baseline=latest;inject(fingerprint(c),8300,0,Math.PI/2,-640,400,128)")
     p.click('#offsets')
     assert p.evaluate('[c.parallelY,c.lateralX]')==[100,50]
     assert not errors,errors
